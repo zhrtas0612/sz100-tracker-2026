@@ -301,6 +301,16 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       flex-shrink: 0;
     }
+    .demo-banner {
+      padding: 10px 14px;
+      background: #7c2d12;
+      border-bottom: 2px solid #f59e0b;
+      color: #fffbeb;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      flex-shrink: 0;
+    }
 
     /* ========== Main Workspace ========== */
     .main { flex: 1; display: flex; min-height: 0; overflow: hidden; position: relative; }
@@ -704,6 +714,12 @@
       <button id="importSharedBtn" type="button" class="btn btn-primary" style="padding:4px 10px;">保存到我的关注</button>
       <button id="exitSharedBtn" type="button" class="btn" style="padding:4px 10px;">返回我的关注</button>
     </div>
+  </div>
+
+  <!-- Persistent Demo Warning: fake times must never look like live data -->
+  <div id="demoBanner" class="demo-banner hidden" role="alert">
+    <span>⚠ 演示模式：以下打卡时间和位置是虚构的演示数据，不是官方成绩！</span>
+    <button id="demoBannerClearBtn" type="button" class="btn btn-danger-soft" style="padding:4px 10px;">清除演示，恢复真实数据</button>
   </div>
 
   <!-- Main Workspace -->
@@ -2380,6 +2396,7 @@
       drawMap();
       drawElevationChart();
       document.getElementById('clearDemoBtn').classList.toggle('hidden', !state.isDemoMode);
+      document.getElementById('demoBanner').classList.toggle('hidden', !state.isDemoMode);
     }
 
     // ---------- Modals ----------
@@ -2668,6 +2685,10 @@
 
     function setupAutoSync() {
       if (syncIntervalId) clearInterval(syncIntervalId);
+      if (state.isDemoMode) {
+        updateSyncStatusUI('idle', '演示模式 · 自动同步已暂停');
+        return;
+      }
       if (!state.proxyUrl) {
         updateSyncStatusUI('idle', '未接代理 · 手动模式');
         return;
@@ -2692,6 +2713,7 @@
       state.isDemoMode = true;
       state.selectedId = a27.id;
       saveState();
+      setupAutoSync();
       renderAll();
       const est = computeRunnerEstimate(a27, now);
       flyToLatLon(est.estPoint.lat, est.estPoint.lon, 13.4);
@@ -2705,6 +2727,7 @@
       });
       state.isDemoMode = false;
       saveState();
+      setupAutoSync();
       renderAll();
       fitCourseBounds();
       showToast('已清除演示数据');
@@ -2921,6 +2944,7 @@
       document.getElementById('openFormulaBtn').addEventListener('click', () => openModal('formulaModal'));
       document.getElementById('loadDemoBtn').addEventListener('click', loadDemoSimulation);
       document.getElementById('clearDemoBtn').addEventListener('click', clearDemoSimulation);
+      document.getElementById('demoBannerClearBtn').addEventListener('click', clearDemoSimulation);
       document.querySelectorAll('.mob-tab').forEach(b => b.addEventListener('click', () => { state.mobileTab = b.dataset.tab; applyMobileTab(); }));
       window.addEventListener('resize', () => { applyMobileTab(); resizeMapCanvas(); drawElevationChart(); });
     }
