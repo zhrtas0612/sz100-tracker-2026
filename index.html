@@ -1136,7 +1136,7 @@
         defaultStartTime: '2026-12-27T07:00',
         officialGroupMatch: '35公里',
         selfQueryRegex: /35/,
-        fallbackBoardIds: ['191301', '191302']
+        fallbackBoardIds: ['191301', '191302', '191303']
       }
     };
 
@@ -2857,6 +2857,22 @@
     }
 
     const selfQueryTokenCache = new Map();
+    let groupRankCache = { fetchedAt: 0, groupList: null };
+    let officialCooldownUntil = 0;
+
+    async function getOfficialGroupList() {
+      const nowMs = Date.now();
+      if (groupRankCache.groupList && (nowMs - groupRankCache.fetchedAt) < 10 * 60 * 1000) {
+        return groupRankCache.groupList;
+      }
+      const gr = await fetch(`${OFFICIAL_API}/group-rank/${OFFICIAL_CMT_ID}`, { cache: 'no-store' });
+      if (!gr.ok) throw new Error(`官方榜单 HTTP ${gr.status}`);
+      const gj = await gr.json();
+      if (gj.code !== 200) throw new Error(gj.message || '官方榜单返回异常');
+      const list = gj.data?.groupList || [];
+      groupRankCache = { fetchedAt: nowMs, groupList: list };
+      return list;
+    }
 
     async function lookupBySelfQuery(keyword, targetBib, groupKey = state.activeGroup) {
       const data = await officialPost('/self-query', { cmptId: OFFICIAL_CMT_ID, keyword });
@@ -2879,6 +2895,7 @@
       const targetRunners = (state.groups[groupKey] && state.groups[groupKey].runners) || state.runners;
       const meta = GROUP_META[groupKey] || GROUP_META['100k'];
       const finishCpId = getFinishCpId(groupKey);
+      const is35k = groupKey === '35k';
       const runnersByBib = new Map();
       const bibs = [];
       for (const r of targetRunners) {
@@ -2889,31 +2906,46 @@
         }
       }
       if (!bibs.length) return [];
-      const gr = await fetch(`${OFFICIAL_API}/group-rank/${OFFICIAL_CMT_ID}`, { cache: 'no-store' });
-      if (!gr.ok) throw new Error(`官方榜单 HTTP ${gr.status}`);
-      const gj = await gr.json();
-      if (gj.code !== 200) throw new Error(gj.message || '官方榜单返回异常');
-      const groups = gj.data?.groupList || [];
-      const primary = groups.find(g => String(g.itemName || '').includes(meta.officialGroupMatch));
-      const boards = primary?.rankList?.length
-        ? primary.rankList
-        : meta.fallbackBoardIds.map(rankId => ({ rankId }));
+
       const hits = new Map();
-      for (const board of boards) {
-        let pageNo = 1, pageCount = 1;
-        do {
-          const data = await officialPost('/rank', { rankId: String(board.rankId), pageNo, pageSize: 200 });
-          for (const e of data.eventResultRankList || []) {
-            const bib = String(e.markNo || '').toUpperCase();
-            if (bibs.includes(bib) && !hits.has(bib)) hits.set(bib, e);
+      // For 35K, reuse cached tokens first so steady-state polling sends only /detail (avoids 429 on 13-page boards)
+      if (is35k) {
+        for (const bib of bibs) {
+          const cacheKey = `${groupKey}:${bib}`;
+          if (selfQueryTokenCache.has(cacheKey)) {
+            hits.set(bib, selfQueryTokenCache.get(cacheKey));
           }
-          pageCount = data.pageCount || 1;
-          pageNo += 1;
-        } while (pageNo <= pageCount && pageNo <= 10);
-        if (bibs.every(b => hits.has(b))) break;
+        }
       }
 
-      // Fallback: for tracked runners not in top-200 boards, query official /self-query by real name
+      if (!bibs.every(b => hits.has(b))) {
+        const groups = await getOfficialGroupList();
+        const primary = groups.find(g => String(g.itemName || '').includes(meta.officialGroupMatch));
+        const boards = primary?.rankList?.length
+          ? primary.rankList
+          : meta.fallbackBoardIds.map(rankId => ({ rankId }));
+        // 35K has 13-page boards across 3 lists: only scan top-200 (page 1) of primary boards, then fall back to /self-query
+        const maxPages = is35k ? 1 : 10;
+        const scanBoards = is35k ? boards.slice(0, 1) : boards;
+        for (const board of scanBoards) {
+          let pageNo = 1, pageCount = 1;
+          do {
+            const data = await officialPost('/rank', { rankId: String(board.rankId), pageNo, pageSize: 200 });
+            for (const e of data.eventResultRankList || []) {
+              const bib = String(e.markNo || '').toUpperCase();
+              if (bibs.includes(bib) && !hits.has(bib)) {
+                hits.set(bib, e);
+                if (is35k && e.token) selfQueryTokenCache.set(`${groupKey}:${bib}`, e);
+              }
+            }
+            pageCount = data.pageCount || 1;
+            pageNo += 1;
+          } while (pageNo <= pageCount && pageNo <= maxPages);
+          if (bibs.every(b => hits.has(b))) break;
+        }
+      }
+
+      // Fallback: for tracked runners not in scanned top-200 boards, query official /self-query by real name
       const queriedNames = new Set();
       for (const bib of bibs) {
         if (hits.has(bib)) continue;
@@ -2944,6 +2976,7 @@
         try {
           detail = await officialPost('/detail', { token: hit.token });
         } catch (detailErr) {
+          if (/429/.test(String(detailErr?.message || ''))) throw detailErr;
           // If a cached self-query token expired, refresh once
           if (selfQueryTokenCache.has(cacheKey)) {
             selfQueryTokenCache.delete(cacheKey);
@@ -3017,9 +3050,14 @@
         const urlWithStamp = `${url}${url.includes('?') ? '&' : '?'}_=${Date.now()}`;
         let data;
         if (state.proxyUrl === LIVE_SYNC_URL) {
+          const inCooldown = !manual && Date.now() < officialCooldownUntil;
           try {
+            if (inCooldown) throw new Error('429 cooldown');
             data = { runners: await fetchOfficialRunners(targetGroup) };
           } catch (officialErr) {
+            if (/429/.test(String(officialErr?.message || '')) && !inCooldown) {
+              officialCooldownUntil = Date.now() + 3 * 60 * 1000;
+            }
             const fallback = await fetch(`${urlWithStamp}`, { cache: 'no-store' });
             if (!fallback.ok) throw officialErr;
             data = await fallback.json();

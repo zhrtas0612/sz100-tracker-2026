@@ -70,15 +70,17 @@ async function postJson(url, body) {
   return json.data;
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const boardCache = new Map();
-async function getBoardEntries(rankId) {
-  const key = String(rankId);
+async function getBoardEntries(rankId, maxPages = 10) {
+  const key = `${rankId}:${maxPages}`;
   if (boardCache.has(key)) return boardCache.get(key);
-  const data = await postJson(`${API}/rank`, { rankId: key, pageNo: 1, pageSize: 200 });
+  const data = await postJson(`${API}/rank`, { rankId: String(rankId), pageNo: 1, pageSize: 200 });
   let entries = data.eventResultRankList || [];
-  if ((data.pageCount || 1) > 1) {
-    for (let pageNo = 2; pageNo <= Math.min(data.pageCount, 10); pageNo += 1) {
-      const next = await postJson(`${API}/rank`, { rankId: key, pageNo, pageSize: 200 });
+  if (maxPages > 1 && (data.pageCount || 1) > 1) {
+    for (let pageNo = 2; pageNo <= Math.min(data.pageCount, maxPages); pageNo += 1) {
+      await sleep(150);
+      const next = await postJson(`${API}/rank`, { rankId: String(rankId), pageNo, pageSize: 200 });
       entries = entries.concat(next.eventResultRankList || []);
     }
   }
@@ -165,12 +167,16 @@ async function main() {
     const displayName = target.displayName || target.name;
     let hit = null;
     const groupFallbacks = (config.fallbackBoardIdsByGroup && config.fallbackBoardIdsByGroup[group])
-      || (group === '35k' ? ['191301', '191302'] : (config.fallbackBoardIds || ['190802', '190803', '190804']));
-    const boards = [target.boardId, ...groupFallbacks].filter(Boolean);
+      || (group === '35k' ? ['191301', '191302', '191303'] : (config.fallbackBoardIds || ['190802', '190803', '190804']));
+    const boards = group === '35k'
+      ? [target.boardId || groupFallbacks[0]].filter(Boolean)
+      : [target.boardId, ...groupFallbacks].filter(Boolean);
+    const maxPages = group === '35k' ? 1 : 10;
 
     for (const boardId of [...new Set(boards)]) {
       try {
-        const entries = await getBoardEntries(String(boardId));
+        await sleep(150);
+        const entries = await getBoardEntries(String(boardId), maxPages);
         hit = entries.find(e => String(e.markNo || '').toUpperCase() === bib);
         if (hit) break;
       } catch (err) {
@@ -181,6 +187,7 @@ async function main() {
     if (!hit && target.name) {
       const queryName = String(target.name).replace(/[（(][^）)]*[）)]/g, '').trim();
       try {
+        await sleep(150);
         hit = await findBySelfQuery(cmptId, queryName, bib, group);
         if (hit) console.log(`${bib} [${group}]: found via self-query (${queryName})`);
       } catch (err) {
@@ -196,9 +203,17 @@ async function main() {
       console.error(`${bib} [${group}]: no board or self-query entry found`);
       runner = { bib, group, name: displayName || `朋友 ${bib}`, status: 'waiting', splits: {} };
     } else {
-      const detail = await postJson(`${API}/detail`, { token: hit.token });
-      runner = runnerFromDetail(detail, bib, displayName, group);
-      console.log(`${bib} [${group}]: ${runner.name} → ${detail.state || 'waiting'}; splits=${Object.keys(runner.splits).join(',')}`);
+      try {
+        await sleep(150);
+        const detail = await postJson(`${API}/detail`, { token: hit.token });
+        runner = runnerFromDetail(detail, bib, displayName, group);
+        console.log(`${bib} [${group}]: ${runner.name} → ${detail.state || 'waiting'}; splits=${Object.keys(runner.splits).join(',')}`);
+      } catch (err) {
+        console.error(`detail ${bib} [${group}]: ${err.message}; preserving previous data`);
+        runner = prevByBib.has(bib)
+          ? { ...prevByBib.get(bib), group }
+          : { bib, group, name: displayName || `朋友 ${bib}`, status: 'waiting', splits: {} };
+      }
     }
 
     out.push(runner);
