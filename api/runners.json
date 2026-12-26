@@ -1,5 +1,5 @@
 {
-  "source": "Geexek public live ranking API",
+  "source": "Geexek public live ranking API (100KM + 35KM)",
   "runners": [
     {
       "bib": "A0027",
@@ -23,7 +23,8 @@
             "passTime": null
           }
         ]
-      }
+      },
+      "group": "100k"
     },
     {
       "bib": "A0197",
@@ -48,7 +49,8 @@
             "passTime": null
           }
         ]
-      }
+      },
+      "group": "100k"
     },
     {
       "bib": "A0131",
@@ -73,7 +75,8 @@
             "passTime": null
           }
         ]
-      }
+      },
+      "group": "100k"
     },
     {
       "bib": "A0139",
@@ -99,7 +102,8 @@
             "passTime": null
           }
         ]
-      }
+      },
+      "group": "100k"
     },
     {
       "bib": "A0199",
@@ -124,7 +128,174 @@
             "passTime": null
           }
         ]
+      },
+      "group": "100k"
+    },
+    {
+      "bib": "C0761",
+      "group": "35k",
+      "name": "杨鸿铭（迈神）",
+      "status": "waiting",
+      "splits": {},
+      "official": {
+        "state": "",
+        "rankName": "35公里组男子榜",
+        "rank": null,
+        "rankScore": "",
+        "distanceKm": null,
+        "extraCps": []
       }
     }
-  ]
+  ],
+  "groups": {
+    "100k": [
+      {
+        "bib": "A0027",
+        "name": "孙晓琳",
+        "status": "racing",
+        "splits": {
+          "cp_0": "2026-12-26T06:00",
+          "cp_1": "2026-12-26T08:38",
+          "cp_3": "2026-12-26T13:23"
+        },
+        "official": {
+          "state": "田作",
+          "rankName": "100公里组女子榜",
+          "rank": 125,
+          "rankScore": "07:22:56",
+          "distanceKm": 26.9,
+          "extraCps": [
+            {
+              "name": "谭仙庙",
+              "distanceKm": 67,
+              "passTime": null
+            }
+          ]
+        },
+        "group": "100k"
+      },
+      {
+        "bib": "A0197",
+        "name": "卓玛才让",
+        "status": "racing",
+        "splits": {
+          "cp_0": "2026-12-26T06:00",
+          "cp_1": "2026-12-26T08:14",
+          "cp_3": "2026-12-26T12:21",
+          "cp_4": "2026-12-26T14:47"
+        },
+        "official": {
+          "state": "小瘾·翠未央",
+          "rankName": "100公里组女子榜",
+          "rank": 85,
+          "rankScore": "08:47:15",
+          "distanceKm": 38.9,
+          "extraCps": [
+            {
+              "name": "谭仙庙",
+              "distanceKm": 67,
+              "passTime": null
+            }
+          ]
+        },
+        "group": "100k"
+      },
+      {
+        "bib": "A0131",
+        "name": "李戈",
+        "status": "racing",
+        "splits": {
+          "cp_0": "2026-12-26T06:00",
+          "cp_1": "2026-12-26T08:35",
+          "cp_3": "2026-12-26T12:21",
+          "cp_4": "2026-12-26T14:42"
+        },
+        "official": {
+          "state": "小瘾·翠未央",
+          "rankName": "100公里组男子榜",
+          "rank": 296,
+          "rankScore": "08:41:36",
+          "distanceKm": 38.9,
+          "extraCps": [
+            {
+              "name": "谭仙庙",
+              "distanceKm": 67,
+              "passTime": null
+            }
+          ]
+        },
+        "group": "100k"
+      },
+      {
+        "bib": "A0139",
+        "name": "杜嘉杰",
+        "status": "racing",
+        "splits": {
+          "cp_0": "2026-12-26T06:00",
+          "cp_1": "2026-12-26T08:27",
+          "cp_3": "2026-12-26T12:17",
+          "cp_4": "2026-12-26T14:27",
+          "cp_5": "2026-12-26T15:59"
+        },
+        "official": {
+          "state": "光背",
+          "rankName": "100公里组男子榜",
+          "rank": 244,
+          "rankScore": "09:58:39",
+          "distanceKm": 46.1,
+          "extraCps": [
+            {
+              "name": "谭仙庙",
+              "distanceKm": 67,
+              "passTime": null
+            }
+          ]
+        },
+        "group": "100k"
+      },
+      {
+        "bib": "A0199",
+        "name": "项振滨",
+        "status": "racing",
+        "splits": {
+          "cp_0": "2026-12-26T06:00",
+          "cp_1": "2026-12-26T08:26",
+          "cp_3": "2026-12-26T12:38",
+          "cp_4": "2026-12-26T15:05"
+        },
+        "official": {
+          "state": "小瘾·翠未央",
+          "rankName": "100公里组男子榜",
+          "rank": 337,
+          "rankScore": "09:05:18",
+          "distanceKm": 38.9,
+          "extraCps": [
+            {
+              "name": "谭仙庙",
+              "distanceKm": 67,
+              "passTime": null
+            }
+          ]
+        },
+        "group": "100k"
+      }
+    ],
+    "35k": [
+      {
+        "bib": "C0761",
+        "group": "35k",
+        "name": "杨鸿铭（迈神）",
+        "status": "waiting",
+        "splits": {},
+        "official": {
+          "state": "",
+          "rankName": "35公里组男子榜",
+          "rank": null,
+          "rankScore": "",
+          "distanceKm": null,
+          "extraCps": []
+        }
+      }
+    ]
+  }
 }
