@@ -1483,7 +1483,9 @@
       const minsSinceLast = Math.max(0, (nowDate - lastTime) / 60000);
       const estDeltaEq = minsSinceLast / eqPace;
       const capEq = Math.min(totalEqKm, nextCp.eqKm - 0.15);
-      const estEqKm = Math.min(capEq, lastCp.eqKm + estDeltaEq);
+      const rawEstEqKm = lastCp.eqKm + estDeltaEq;
+      const isCapped = rawEstEqKm >= capEq;
+      const estEqKm = Math.min(capEq, rawEstEqKm);
       const minEqKm = Math.max(lastCp.eqKm, Math.min(capEq, lastCp.eqKm + estDeltaEq * 0.85));
       const maxEqKm = Math.min(nextCp.eqKm, lastCp.eqKm + estDeltaEq * 1.15);
 
@@ -1493,6 +1495,8 @@
       const etaNextFast = new Date(lastTime.getTime() + estMinToNext * 0.85 * 60000);
       const etaNextSlow = new Date(lastTime.getTime() + estMinToNext * 1.15 * 60000);
       const etaFinish = new Date(lastTime.getTime() + Math.max(0, totalEqKm - lastCp.eqKm) * eqPace * 60000);
+      const isOverdue = Boolean(etaNext && nowDate > etaNext);
+      const overdueMin = isOverdue ? Math.max(1, Math.round((nowDate - etaNext) / 60000)) : 0;
 
       return {
         mode: 'racing', lastCp, lastTime, nextCp,
@@ -1501,6 +1505,7 @@
         eqPace, paceBasis,
         etaNext, etaNextFast, etaNextSlow,
         etaFinish,
+        isCapped, isOverdue, overdueMin,
         elapsedMin: startDate ? (nowDate - startDate) / 60000 : null,
         unmappedWarning
       };
@@ -1758,31 +1763,31 @@
       });
 
       // 5. Draw Runner Markers (GCJ-02)
-      // Compute screen positions & small visual offsets when multiple non-cartoon markers cluster at the same CP
+      // Compute screen positions & horizontal fan-out when multiple markers (cartoon or initials) cluster at the same CP/cap
       const markerItems = runnerEstimates.map(({ runner, est }) => {
         const s = latLonToScreen(est.estPoint.lat, est.estPoint.lon);
         const avatarImg = getCartoonAvatar(runner.bib);
         return { runner, est, s, isSel: runner.id === state.selectedId, avatarImg, ox: 0, oy: 0 };
       });
-      const overlapItems = markerItems;
       const visited = new Set();
-      overlapItems.forEach((item, idx) => {
+      markerItems.forEach((item, idx) => {
         if (visited.has(idx)) return;
         const cluster = [idx];
-        for (let j = idx + 1; j < overlapItems.length; j++) {
+        for (let j = idx + 1; j < markerItems.length; j++) {
           if (visited.has(j)) continue;
-          if (Math.hypot(overlapItems[j].s.x - item.s.x, overlapItems[j].s.y - item.s.y) < 54) {
+          if (Math.hypot(markerItems[j].s.x - item.s.x, markerItems[j].s.y - item.s.y) < 36) {
             cluster.push(j);
             visited.add(j);
           }
         }
         visited.add(idx);
         if (cluster.length > 1) {
-          const spacing = 56;
+          const hasCartoon = cluster.some(cIdx => Boolean(markerItems[cIdx].avatarImg));
+          const spacing = hasCartoon ? 60 : 36;
           const startOff = -((cluster.length - 1) * spacing) / 2;
           cluster.forEach((cIdx, k) => {
-            overlapItems[cIdx].ox = startOff + k * spacing;
-            overlapItems[cIdx].oy = (k % 2 === 1) ? -8 : 0;
+            markerItems[cIdx].ox = startOff + k * spacing;
+            markerItems[cIdx].oy = (k % 2 === 1) ? -10 : 0;
           });
         }
       });
@@ -1799,22 +1804,21 @@
         ctx.fill();
 
         if (avatarImg) {
-          const ax = s.x + ox;
-          const ay = s.y + oy;
-          if (ox || oy) {
-            // Show the leader from the shifted cartoon marker back to her exact track point.
+          const sx = s.x + ox;
+          const sy = s.y + oy;
+
+          // Subtle leader line when fanned out from a clustered track point
+          if (Math.abs(ox) > 1 || Math.abs(oy) > 1) {
+            ctx.save();
+            ctx.setLineDash([3, 2]);
             ctx.beginPath();
             ctx.moveTo(s.x, s.y);
-            ctx.lineTo(ax, ay);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-            ctx.lineWidth = 1.6;
+            ctx.lineTo(sx, sy);
+            ctx.strokeStyle = runner.color;
+            ctx.lineWidth = 1.4;
             ctx.stroke();
+            ctx.restore();
           }
-          // Ground shadow ellipse at runner's feet
-          ctx.beginPath();
-          ctx.ellipse(ax, ay + 1, isSel ? 14 : 11, 4.5, 0, 0, PI * 2);
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-          ctx.fill();
 
           // Exact track anchor dot
           ctx.beginPath();
@@ -1825,9 +1829,13 @@
           ctx.strokeStyle = '#ffffff';
           ctx.stroke();
 
-          // Cartoon trail runner sprite standing right above her estimated track position.
-          // Keep her upright; use the increasing-km course direction only to pick
-          // which way she faces (left/right mirror), not to rotate her body sideways.
+          // Ground shadow ellipse at runner's feet
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 1, isSel ? 14 : 11, 4.5, 0, 0, PI * 2);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+          ctx.fill();
+
+          // Cartoon trail runner sprite standing upright; only left/right mirror by increasing-km direction
           const targetH = isSel ? 58 : 50;
           const aspect = avatarImg.naturalWidth / Math.max(1, avatarImg.naturalHeight);
           const targetW = targetH * aspect;
@@ -1845,19 +1853,19 @@
           }
           const flipX = forwardX < 0;
           ctx.save();
-          ctx.translate(ax, ay + 4);
+          ctx.translate(sx, sy + 4);
           ctx.scale(flipX ? -1 : 1, 1);
           ctx.drawImage(avatarImg, -targetW / 2, -targetH, targetW, targetH);
           ctx.restore();
 
-          // Compact bib pill below anchor point
-          const label = `${runner.bib}${est.mode === 'racing' ? ' ◌' : ''}`;
+          // Compact bib pill below runner
+          const label = `${runner.bib}${est.isOverdue ? ' ⏳' : (est.mode === 'racing' ? ' ◌' : '')}`;
           ctx.font = '700 10px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
           const tw = ctx.measureText(label).width;
           const bw = tw + 12;
           const bh = 18;
-          const bx = ax - bw / 2;
-          const by = ay + 6;
+          const bx = sx - bw / 2;
+          const by = sy + 6;
           drawRoundRect(ctx, bx, by, bw, bh, 9);
           ctx.fillStyle = runner.color;
           ctx.fill();
@@ -1866,7 +1874,7 @@
           ctx.stroke();
           ctx.fillStyle = '#ffffff';
           ctx.fillText(label, bx + 6, by + 12.5);
-          mapView.runnerHitboxes.push({ id: runner.id, x1: ax - 28, y1: ay - targetH, x2: ax + 28, y2: by + bh });
+          mapView.runnerHitboxes.push({ id: runner.id, x1: sx - 28, y1: sy - targetH, x2: sx + 28, y2: by + bh });
           return;
         }
 
@@ -2334,7 +2342,7 @@
 
             <div class="rc-prog">
               <div class="rc-prog-meta tabular">
-                <span>${est.mode === 'waiting' ? '尚未录入过点时间' : `已推演至 ${est.estPoint.km.toFixed(1)} km / ${COURSE.totalKm} km`}</span>
+                <span>${est.mode === 'waiting' ? '尚未录入过点时间' : (est.isOverdue || est.isCapped ? `推演停在 ${est.estPoint.km.toFixed(1)} km（待 ${est.nextCp.code} 官方打卡）` : `已推演至 ${est.estPoint.km.toFixed(1)} km / ${COURSE.totalKm} km`)}</span>
                 <span style="font-weight:700;color:var(--accent);">${pct}%</span>
               </div>
               <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${r.color};"></div></div>
@@ -2353,6 +2361,7 @@
                 <div class="rc-sub">${est.mode === 'racing' && est.etaNextFast && est.etaNextSlow ? `区间 ${formatTimeHM(est.etaNextFast)}–${formatTimeHM(est.etaNextSlow)} (±15%)` : (est.etaFinish && est.mode === 'racing' ? `预计完赛 ${formatTimeHM(est.etaFinish)}` : '—')}</div>
               </div>
             </div>
+            ${est.isOverdue ? `<div class="rc-est-note" style="color:#fbbf24;margin-top:5px;font-weight:600;">⏳ 已超模型预计 ${est.overdueMin} 分钟，官方尚未报 ${est.nextCp.code} 打卡；位置暂停在 ${est.nextCp.code} 前（待官方更新，当前推演仅供参考）。</div>` : ''}
             ${est.unmappedWarning ? `<div class="rc-est-note" style="color:var(--text-muted);margin-top:4px;">ℹ️ ${est.unmappedWarning}</div>` : ''}
 
             <div class="rc-btns">
@@ -2423,7 +2432,7 @@
         const est = computeRunnerEstimate(r, now);
         if (est.mode === 'waiting') lines.push(`• ${r.bib} ${r.name}：待同步打卡`);
         else if (est.mode === 'finished') lines.push(`• ${r.bib} ${r.name}：🎉 已完赛！总耗时 ${formatDuration(est.elapsedMin)}`);
-        else lines.push(`• ${r.bib} ${r.name}：已过 ${est.lastCp.code} ${est.lastCp.name}（${formatTimeHM(est.lastTime)}），推演位置约 ${est.estPoint.km.toFixed(1)}km；下一官方CP：${est.nextCp.code} ${est.nextCp.name}，粗略预计 ${formatTimeHM(est.etaNext)}（区间 ${formatTimeHM(est.etaNextFast)}–${formatTimeHM(est.etaNextSlow)}）`);
+        else lines.push(`• ${r.bib} ${r.name}：已过 ${est.lastCp.code} ${est.lastCp.name}（${formatTimeHM(est.lastTime)}），${est.isOverdue ? `已超模型预计（原预计 ${formatTimeHM(est.etaNext)}），待官方报 ${est.nextCp.code} 打卡，当前推演位置仅供参考` : `推演位置约 ${est.estPoint.km.toFixed(1)}km；下一官方CP：${est.nextCp.code} ${est.nextCp.name}，粗略预计 ${formatTimeHM(est.etaNext)}（区间 ${formatTimeHM(est.etaNextFast)}–${formatTimeHM(est.etaNextSlow)}）`}`);
       });
       lines.push('※ 位置与预计到达时间为基于最近官方CP打卡的推演估算（ITRA等效距离法），非实时GPS；以官方打卡为准。');
       lines.push(`官方查成绩：${COURSE.officialUrl}`);
