@@ -714,7 +714,7 @@
     <aside id="panelList" class="sidebar">
       <div class="side-head">
         <div class="side-head-row">
-          <div class="side-title">我的关注 <span id="runnerCountBadge" class="count-chip tabular">4/100</span></div>
+          <div class="side-title">我的关注 <span id="runnerCountBadge" class="count-chip tabular">5/100</span></div>
           <button id="addRunnerBtn" type="button" class="btn btn-sky">
             <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
             <span>添加朋友</span>
@@ -1099,10 +1099,20 @@
         status: 'waiting',
         startTime: '2026-12-26T06:00',
         splits: {}
+      },
+      {
+        id: 'r_a0199',
+        bib: 'A0199',
+        name: '项振滨',
+        initials: 'XZB',
+        color: '#ef4444',
+        status: 'waiting',
+        startTime: '2026-12-26T06:00',
+        splits: {}
       }
     ];
 
-    const KNOWN_INITIALS = { A0027: 'SXL', A0197: 'ZMCR', A0131: 'LG', A0139: 'DJJ' };
+    const KNOWN_INITIALS = { A0027: 'SXL', A0197: 'ZMCR', A0131: 'LG', A0139: 'DJJ', A0199: 'XZB' };
     function getRunnerInitials(runner) {
       const bib = String(runner?.bib || '').toUpperCase();
       if (runner?.initials) return String(runner.initials).toUpperCase();
