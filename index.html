@@ -2086,7 +2086,7 @@
       document.getElementById('panelMap').classList.toggle('hidden', t !== 'map');
       document.getElementById('panelProfile').classList.toggle('hidden', t !== 'profile');
       document.querySelectorAll('.mob-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-      if (t === 'map') setTimeout(resizeMapCanvas, 60);
+      if (t === 'map') setTimeout(() => { resizeMapCanvas(); fitCourseBounds(); }, 60);
       if (t === 'profile') setTimeout(() => drawElevationChart(), 60);
     }
 
