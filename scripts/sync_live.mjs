@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+/**
+ * Fetch the latest public checkpoint data from Geexek and write a small static
+ * JSON file that the GitHub Pages dashboard can poll from every browser.
+ *
+ * This runs on GitHub Actions — it does not need the user's Mac to be online.
+ */
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CONFIG_PATH = path.join(ROOT, 'tracked_bibs.json');
+const OUTPUT_PATH = path.join(ROOT, 'api', 'runners.json');
+const API = 'https://ecc.geexek.com/api-rank/v1/event-result';
+const HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (compatible; sz100-live-sync/1.0)',
+  'Accept': 'application/json',
+  'Origin': 'https://ranking.geexek.com',
+  'Referer': 'https://ranking.geexek.com/'
+};
+
+// Names returned by Geexek's timing data → checkpoint IDs in the dashboard.
+// The dashboard also has two uncounted waypoints, WP1 and WP2: the official
+// feed does not carry pass times for those, so they stay estimate-only.
+const CP_NAME_MAP = [
+  ['大鹏所城', 'cp_0'],
+  ['白沙湾公园', 'cp_1'],
+  ['田作', 'cp_3'],
+  ['小瘾', 'cp_4'],
+  ['光背', 'cp_5'],
+  ['马峦山', 'cp_6'],
+  ['深蓄能', 'cp_7'],
+  ['翠岭', 'cp_8'],
+  ['菠萝山', 'cp_10'],
+  ['大梅沙', 'cp_11']
+];
+
+function cpIdFor(name) {
+  const clean = String(name || '').replace(/\s+/g, '');
+  const row = CP_NAME_MAP.find(([key]) => clean.includes(key));
+  return row ? row[1] : null;
+}
+
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { ...HEADERS, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(25000)
+  });
+  if (!res.ok) throw new Error(`${url} HTTP ${res.status}`);
+  const json = await res.json();
+  if (json.code !== 200) {
+    throw new Error(`${url} API ${json.code}: ${json.message || 'unknown'}`);
+  }
+  return json.data;
+}
+
+async function getBoardEntries(rankId) {
+  // The 100km boards have under 200 entries today; this is one request.
+  const data = await postJson(`${API}/rank`, { rankId, pageNo: 1, pageSize: 200 });
+  let entries = data.eventResultRankList || [];
+  if ((data.pageCount || 1) > 1) {
+    // Defensive fallback if a board later grows past the single-page size.
+    for (let pageNo = 2; pageNo <= Math.min(data.pageCount, 10); pageNo += 1) {
+      const next = await postJson(`${API}/rank`, { rankId, pageNo, pageSize: 200 });
+      entries = entries.concat(next.eventResultRankList || []);
+    }
+  }
+  return entries;
+}
+
+function splitsFromDetail(detail) {
+  const splits = {};
+  for (const cp of detail.cps || []) {
+    const id = cpIdFor(cp.segCpName);
+    if (!id || !cp.cpStopTime) continue;
+    // Same local-time format as the dashboard's manual datetime inputs.
+    splits[id] = String(cp.cpStopTime).replace(' ', 'T').slice(0, 16);
+  }
+  return splits;
+}
+
+function runnerFromDetail(detail, bib) {
+  const splits = splitsFromDetail(detail);
+  const state = String(detail.state || '');
+  const finish = (detail.cps || []).find(c => cpIdFor(c.segCpName) === 'cp_11');
+  let status = 'racing';
+  if (/退赛|关门|\bDNF\b|\bDNS\b/i.test(state)) status = 'dnf';
+  else if (finish?.cpStopTime) status = 'finished';
+  else if (!splits.cp_0 && Object.keys(splits).length === 0) status = 'waiting';
+
+  return {
+    bib,
+    name: detail.name || `朋友 ${bib}`,
+    status,
+    splits,
+    official: {
+      state,
+      rankName: detail.rankName || '',
+      rank: detail.rank ?? null,
+      rankScore: detail.rankScore || '',
+      distanceKm: (detail.cps || []).filter(c => c.cpStopTime).at(-1)?.cpDistance ?? null
+    }
+  };
+}
+
+async function main() {
+  const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
+  let previous = { runners: [] };
+  try { previous = JSON.parse(await fs.readFile(OUTPUT_PATH, 'utf8')); } catch {}
+  const prevByBib = new Map((previous.runners || []).map(r => [String(r.bib).toUpperCase(), r]));
+
+  const out = [];
+  for (const target of config.targets || []) {
+    const bib = String(target.bib).toUpperCase();
+    let hit = null;
+    const boards = [target.boardId, ...(config.fallbackBoardIds || [])].filter(Boolean);
+    for (const boardId of [...new Set(boards)]) {
+      try {
+        const entries = await getBoardEntries(String(boardId));
+        hit = entries.find(e => String(e.markNo || '').toUpperCase() === bib);
+        if (hit) break;
+      } catch (err) {
+        console.error(`board ${boardId}: ${err.message}`);
+      }
+    }
+
+    if (!hit && prevByBib.has(bib)) {
+      console.error(`${bib}: not in top board right now; preserving previous data`);
+      out.push(prevByBib.get(bib));
+      continue;
+    }
+    if (!hit) {
+      console.error(`${bib}: no board entry found`);
+      out.push({ bib, name: `朋友 ${bib}`, status: 'waiting', splits: {} });
+      continue;
+    }
+
+    const detail = await postJson(`${API}/detail`, { token: hit.token });
+    out.push(runnerFromDetail(detail, bib));
+    console.log(`${bib}: ${detail.name} → ${detail.state}; splits=${Object.keys(splitsFromDetail(detail)).join(',')}`);
+  }
+
+  const next = { source: 'Geexek public live ranking API', runners: out };
+  const serialized = JSON.stringify(next, null, 2) + '\n';
+  let old = '';
+  try { old = await fs.readFile(OUTPUT_PATH, 'utf8'); } catch {}
+  if (old !== serialized) {
+    await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
+    await fs.writeFile(OUTPUT_PATH, serialized, 'utf8');
+    console.log(`updated ${OUTPUT_PATH}`);
+  } else {
+    console.log('no checkpoint changes; leaving api/runners.json untouched');
+  }
+}
+
+main().catch(err => {
+  console.error(err.stack || err);
+  process.exit(1);
+});

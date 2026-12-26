@@ -1,0 +1,21 @@
+{
+  "source": "Geexek public live ranking API",
+  "runners": [
+    {
+      "bib": "A0027",
+      "name": "孙晓琳",
+      "status": "racing",
+      "splits": {
+        "cp_0": "2026-12-26T06:00",
+        "cp_1": "2026-12-26T08:38"
+      },
+      "official": {
+        "state": "白沙湾公园",
+        "rankName": "100公里组女子榜",
+        "rank": 119,
+        "rankScore": "02:37:46",
+        "distanceKm": 13.2
+      }
+    }
+  ]
+}
