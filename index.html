@@ -203,6 +203,19 @@
     .rc-prog-meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: var(--text-muted); }
     .prog-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
     .prog-fill { height: 100%; border-radius: 999px; transition: width .25s; }
+    .rc-est-note {
+      margin-top: 5px;
+      font-size: 10px;
+      line-height: 1.4;
+      color: var(--amber);
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .map-legend { flex-direction: column; align-items: flex-start; gap: 4px; max-width: calc(100% - 140px); }
+    .map-legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .map-legend-note { font-size: 10px; color: var(--amber); line-height: 1.35; }
+    .formula-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; cursor: pointer; }
 
     .rc-grid {
       margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
@@ -412,7 +425,7 @@
 
   <!-- Shared Banner -->
   <div id="sharedBanner" class="shared-banner hidden">
-    <span>正在查看<strong>好友分享的关注单</strong>（只读预览），包含最新参赛号与打卡推演。</span>
+    <span>正在查看<strong>好友分享的关注单</strong>（只读预览）· 位置与预计时间为基于最近官方 CP 打卡的推演估算，非实时 GPS，以官方打卡为准。</span>
     <div style="display:flex;gap:6px;">
       <button id="importSharedBtn" type="button" class="btn btn-primary" style="padding:4px 10px;">保存到我的关注</button>
       <button id="exitSharedBtn" type="button" class="btn" style="padding:4px 10px;">返回我的关注</button>
@@ -450,13 +463,14 @@
 
       <div class="side-foot">
         <div class="side-foot-row">
-          <span>大陆极速版 · 零境外依赖</span>
+          <span>大陆极速版 · <button id="openFormulaBtn" type="button" class="formula-link" style="font-size:11px;">推演与ETA公式</button></span>
           <div style="display:flex;gap:6px;">
             <button id="loadDemoBtn" type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11px;">体验推演演示</button>
             <button id="clearDemoBtn" type="button" class="btn btn-danger-soft hidden" style="padding:4px 8px;font-size:11px;">清除演示</button>
           </div>
         </div>
         <div class="side-hint">点「官方查成绩」看最新过点后，点卡片「录入打卡」即可实时推演山中位置与预计到站时间；支持随时添加更多朋友参赛号。</div>
+        <div class="side-hint" style="font-size:10px;color:var(--amber);line-height:1.45;">※ 同步说明：自动同步目前仅覆盖 100 公里组，且需在官方总榜/男子榜/女子榜任一前 200 名内；其他组别（60/35/10公里等）或未进入相应前 200 名的选手，暂不自动更新，可手动录入打卡。</div>
       </div>
     </aside>
 
@@ -490,9 +504,12 @@
 
         <!-- Bottom Legend -->
         <div class="map-legend">
-          <span class="leg-item"><span class="leg-dot" style="background:#10b981;"></span>已确认 CP</span>
-          <span class="leg-item"><span class="leg-dot" style="border:2px solid #f59e0b;background:rgba(245,158,11,0.3);"></span>估算位置</span>
-          <span class="leg-item"><span style="width:16px;height:6px;border-radius:4px;background:rgba(245,158,11,0.45);display:inline-block;"></span>±15% 推演范围</span>
+          <div class="map-legend-row">
+            <span class="leg-item"><span class="leg-dot" style="background:#10b981;"></span>已确认 CP</span>
+            <span class="leg-item"><span class="leg-dot" style="border:2px solid #f59e0b;background:rgba(245,158,11,0.3);"></span>估算位置</span>
+            <span class="leg-item"><span style="width:16px;height:6px;border-radius:4px;background:rgba(245,158,11,0.45);display:inline-block;"></span>±15% 推演范围</span>
+          </div>
+          <div class="map-legend-note">注：地图位置为基于最近官方 CP 打卡的推演估算，非实时 GPS；以官方打卡为准。</div>
         </div>
         <div class="map-attr">高德底图 (GCJ-02 已纠偏)</div>
       </div>
@@ -579,6 +596,9 @@
               <button type="button" data-color="#a855f7" class="color-dot" style="background:#a855f7;"></button>
               <button type="button" data-color="#ec4899" class="color-dot" style="background:#ec4899;"></button>
             </div>
+          </div>
+          <div style="font-size:10px;color:var(--text-muted);line-height:1.45;padding:6px 8px;border-radius:8px;background:var(--panel-sub);border:1px solid var(--border);">
+            注：自动同步目前仅覆盖 100 公里组，且需在官方总榜/男子榜/女子榜任一前 200 名内；其他组别（60/35/10公里等）或未进入相应前 200 名的选手，暂不自动更新，可手动录入打卡。
           </div>
         </div>
         <div class="modal-foot">
@@ -667,6 +687,49 @@
       <div class="modal-foot">
         <button id="syncNowBtn" type="button" class="btn btn-sky">立即测试同步</button>
         <button id="saveProxyBtn" type="button" class="btn btn-primary">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Transparent Estimation & ETA Formula -->
+  <div id="formulaModal" class="modal-mask hidden">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3>推演位置与下一官方 CP 预计到达时间（ETA）说明</h3>
+        <button data-close-modal="formulaModal" type="button" class="btn btn-icon"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body" style="line-height:1.65;">
+        <div style="padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.14);color:var(--amber);font-size:11px;">
+          声明：看板中的实时位置与预计到站时间均为<strong>粗略推演估计</strong>，并非实时 GPS 定位或官方预测，一切以官方 CP 打卡为准。
+        </div>
+        <div>
+          <strong>1. 等效距离（ITRA km-effort 定义）</strong><br />
+          参考 <a class="formula-link" href="https://itra.run/About/DiscoverTrailRunning" target="_blank" rel="noopener noreferrer">ITRA km-effort 标准</a>：<br />
+          <code>等效距离 (km-effort) = 水平距离 (km) + 累计爬升 (m) ÷ 100</code>
+        </div>
+        <div>
+          <strong>2. 实际等效配速与多段平滑</strong><br />
+          • <strong>仅有 1 段打卡时</strong>（如 起点 → CP1）：<code>等效配速 = 该段实际耗时(分) ÷ 该段等效距离</code>。<br />
+          • <strong>有 ≥2 段打卡时</strong>：<code>平滑等效配速 = 0.65 × 最近一段实际等效配速 + 0.35 × 全程累计平均等效配速</code>（兼顾近期爬坡/疲劳变化与全程稳态）。
+        </div>
+        <div>
+          <strong>3. 下一官方 CP 的 ETA 与 ±15% 可信区间</strong><br />
+          跳过非计时水站（如 WP1 土地庙、WP2 大水坑驿站），仅锁定下一个<strong>官方计时 CP / TP / 终点</strong>：<br />
+          <code>预计耗时 = (下一官方CP等效距离 − 上次CP等效距离) × 等效配速</code><br />
+          <code>中心估计 ETA = 上次CP打卡时间 + 预计耗时</code><br />
+          <code>粗略区间 (±15%) = 上次CP打卡时间 + 0.85×预计耗时 ～ 1.15×预计耗时</code>
+        </div>
+        <div>
+          <strong>4. 已知数据边界（谭仙庙等官方点位差异）</strong><br />
+          原 GPX（82.39 km）与赛客官方 <code>detail.cps</code> 存在轻微点位差异（如官方在 CP6 深蓄能与 CP7 翠岭之间增设了约 67 km 的「谭仙庙」计时点）。若官方返回了谭仙庙打卡，系统将按官方里程（67 km）在 GPX 轨迹上映射其等效距离作为最新推演锚点；未过该点时，地图与 ETA 仍明确以 CP7 翠岭计并提示途中含谭仙庙。
+        </div>
+        <div>
+          <strong>5. 自动同步覆盖范围限制</strong><br />
+          自动同步目前仅覆盖 100 公里组，且需在官方总榜/男子榜/女子榜任一前 200 名内；其他组别（60/35/10公里等）或未进入相应前 200 名的选手，暂不自动更新，可手动录入打卡。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button data-close-modal="formulaModal" type="button" class="btn btn-primary">知道了</button>
       </div>
     </div>
   </div>
@@ -901,70 +964,154 @@
       return pts;
     }
 
+    function isOfficialTimingCp(cp) {
+      return cp && (cp.kind === 'cp' || cp.kind === 'tp' || cp.kind === 'finish');
+    }
+
+    function interpolateTrackByKm(targetKm) {
+      const maxKm = TRACK_GCJ[TRACK_GCJ.length - 1].km;
+      const clamped = Math.max(0, Math.min(maxKm, targetKm));
+      for (let i = 1; i < TRACK_GCJ.length; i++) {
+        const prev = TRACK_GCJ[i - 1];
+        const curr = TRACK_GCJ[i];
+        if (curr.km >= clamped) {
+          const r = curr.km > prev.km ? (clamped - prev.km) / (curr.km - prev.km) : 0;
+          return {
+            lat: prev.lat + (curr.lat - prev.lat) * r,
+            lon: prev.lon + (curr.lon - prev.lon) * r,
+            ele: prev.ele + (curr.ele - prev.ele) * r,
+            km: clamped,
+            gain: prev.gain + (curr.gain - prev.gain) * r,
+            eqKm: prev.eqKm + (curr.eqKm - prev.eqKm) * r
+          };
+        }
+      }
+      return TRACK_GCJ[TRACK_GCJ.length - 1];
+    }
+
     function computeRunnerEstimate(runner, nowDate) {
       const cps = CPS_GCJ;
       const startDate = parseIsoLocal(runner.splits.cp_0 || runner.startTime);
-      let lastIdx = -1;
-      let lastTime = null;
       const recorded = [];
       cps.forEach((cp, idx) => {
         const t = parseIsoLocal(runner.splits[cp.id]);
-        if (t) { recorded.push({ idx, cp, time: t }); lastIdx = idx; lastTime = t; }
+        if (t) { recorded.push({ idx, cp, time: t, eqKm: cp.eqKm, km: cp.km }); }
       });
-      const totalEqKm = cps[cps.length - 1].eqKm;
 
-      if (runner.status === 'finished' || lastIdx === cps.length - 1) {
+      // Merge any official unmapped timing CP (e.g. 谭仙庙 ~67km between CP6 and CP7) that already has a passTime
+      const extraCps = Array.isArray(runner.official?.extraCps) ? runner.official.extraCps : [];
+      extraCps.forEach(ec => {
+        const t = parseIsoLocal(ec.passTime);
+        const distKm = Number(ec.distanceKm);
+        if (t && isFinite(distKm) && distKm > 0 && distKm < COURSE.totalKm) {
+          const pt = interpolateTrackByKm(distKm);
+          recorded.push({
+            idx: -1,
+            cp: {
+              id: 'official_extra',
+              code: '官方CP',
+              name: ec.name,
+              kind: 'cp',
+              km: distKm,
+              gain: Math.round(pt.gain),
+              ele: Math.round(pt.ele),
+              eqKm: pt.eqKm,
+              gcjLat: pt.lat,
+              gcjLon: pt.lon,
+              isUnmappedOfficial: true
+            },
+            time: t,
+            eqKm: pt.eqKm,
+            km: distKm
+          });
+        }
+      });
+      recorded.sort((a, b) => a.eqKm - b.eqKm);
+
+      const totalEqKm = cps[cps.length - 1].eqKm;
+      const latestRec = recorded.length ? recorded[recorded.length - 1] : null;
+      const lastCp = latestRec ? latestRec.cp : null;
+      const lastTime = latestRec ? latestRec.time : null;
+      const hasFinishedSplit = Boolean(parseIsoLocal(runner.splits.cp_11));
+
+      if (runner.status === 'finished' || hasFinishedSplit) {
         const fin = cps[cps.length - 1];
-        const totalMin = (lastTime && startDate) ? (lastTime - startDate) / 60000 : null;
+        const finTime = parseIsoLocal(runner.splits.cp_11) || lastTime;
+        const totalMin = (finTime && startDate) ? (finTime - startDate) / 60000 : null;
         return {
-          mode: 'finished', lastCp: fin, lastTime, nextCp: null,
+          mode: 'finished', lastCp: fin, lastTime: finTime, nextCp: null,
           estPoint: { lat: fin.gcjLat, lon: fin.gcjLon, km: fin.km, gain: fin.gain, ele: fin.ele, eqKm: fin.eqKm },
           rangeCoords: null, eqPace: totalMin && totalEqKm > 0 ? totalMin / totalEqKm : null,
-          etaNext: null, etaFinish: lastTime, elapsedMin: totalMin
+          paceBasis: '完赛全程', etaNext: null, etaNextFast: null, etaNextSlow: null,
+          etaFinish: finTime, elapsedMin: totalMin, unmappedWarning: ''
         };
       }
 
       if (recorded.length === 0) {
         const st = cps[0];
+        const firstOfficialCp = cps.find(c => isOfficialTimingCp(c)) || cps[1];
         return {
-          mode: 'waiting', lastCp: null, lastTime: null, nextCp: cps[1],
+          mode: 'waiting', lastCp: null, lastTime: null, nextCp: firstOfficialCp,
           estPoint: { lat: st.gcjLat, lon: st.gcjLon, km: 0, gain: 0, ele: st.ele, eqKm: 0 },
-          rangeCoords: null, eqPace: null, etaNext: null, etaFinish: null, elapsedMin: null
+          rangeCoords: null, eqPace: null, paceBasis: '',
+          etaNext: null, etaNextFast: null, etaNextSlow: null, etaFinish: null, elapsedMin: null, unmappedWarning: ''
         };
       }
 
       if (runner.status === 'dnf') {
-        const cp = cps[lastIdx];
         return {
-          mode: 'dnf', lastCp: cp, lastTime, nextCp: null,
-          estPoint: { lat: cp.gcjLat, lon: cp.gcjLon, km: cp.km, gain: cp.gain, ele: cp.ele, eqKm: cp.eqKm },
-          rangeCoords: null, eqPace: null, etaNext: null, etaFinish: null,
-          elapsedMin: startDate ? (lastTime - startDate) / 60000 : null
+          mode: 'dnf', lastCp, lastTime, nextCp: null,
+          estPoint: { lat: lastCp.gcjLat, lon: lastCp.gcjLon, km: lastCp.km, gain: lastCp.gain, ele: lastCp.ele, eqKm: lastCp.eqKm },
+          rangeCoords: null, eqPace: null, paceBasis: '',
+          etaNext: null, etaNextFast: null, etaNextSlow: null, etaFinish: null,
+          elapsedMin: startDate ? (lastTime - startDate) / 60000 : null, unmappedWarning: ''
         };
       }
 
+      // Compute ITRA km-effort pace (min / km-effort)
       let eqPace = 11.5;
-      if (recorded.length >= 2) {
-        const prev = recorded[recorded.length - 2];
-        const curr = recorded[recorded.length - 1];
-        const segEq = curr.cp.eqKm - prev.cp.eqKm;
+      let paceBasis = '默认参考配速';
+      const timingRecs = recorded.filter(r => r.cp.kind !== 'wp');
+      const useRecs = timingRecs.length >= 2 ? timingRecs : recorded;
+
+      if (useRecs.length >= 2) {
+        const prev = useRecs[useRecs.length - 2];
+        const curr = useRecs[useRecs.length - 1];
+        const segEq = curr.eqKm - prev.eqKm;
         const segMin = (curr.time - prev.time) / 60000;
-        const first = recorded[0];
-        const allEq = curr.cp.eqKm - first.cp.eqKm;
+        const first = useRecs[0];
+        const allEq = curr.eqKm - first.eqKm;
         const allMin = (curr.time - first.time) / 60000;
-        if (segEq > 0.5 && segMin > 5 && allEq > 0.5 && allMin > 5) {
+        if (useRecs.length === 2 && segEq > 0.5 && segMin > 5) {
+          eqPace = segMin / segEq;
+          paceBasis = `${prev.cp.code}→${curr.cp.code} 实测`;
+        } else if (segEq > 0.5 && segMin > 5 && allEq > 0.5 && allMin > 5) {
           eqPace = (segMin / segEq) * 0.65 + (allMin / allEq) * 0.35;
+          paceBasis = '65%近段+35%全程平滑';
         } else if (allEq > 0.5 && allMin > 5) {
           eqPace = allMin / allEq;
+          paceBasis = '全程平均';
         }
-      } else if (lastIdx > 0 && startDate) {
-        const segEq = cps[lastIdx].eqKm;
+      } else if (lastCp.eqKm > 0.5 && startDate) {
         const segMin = (lastTime - startDate) / 60000;
-        if (segEq > 0.5 && segMin > 5) eqPace = segMin / segEq;
+        if (segMin > 5) {
+          eqPace = segMin / lastCp.eqKm;
+          paceBasis = `起点→${lastCp.code} 实测`;
+        }
       }
 
-      const lastCp = cps[lastIdx];
-      const nextCp = cps[Math.min(lastIdx + 1, cps.length - 1)];
+      // Pick next OFFICIAL timing CP (skip WP1/WP2 non-timing water points)
+      const nextCp = cps.find(c => isOfficialTimingCp(c) && c.eqKm > lastCp.eqKm + 0.1) || cps[cps.length - 1];
+
+      // Check if an unmapped official CP (e.g., 谭仙庙 ~67km) lies between lastCp and nextCp without passTime yet
+      let unmappedWarning = '';
+      const pendingExtra = extraCps.find(ec => !ec.passTime && Number(ec.distanceKm) > lastCp.km + 0.5 && Number(ec.distanceKm) < nextCp.km - 0.5);
+      if (pendingExtra) {
+        unmappedWarning = `途中另含官方点「${pendingExtra.name}」(约${Number(pendingExtra.distanceKm).toFixed(0)}km，GPX未独立标注)`;
+      } else if (lastCp.id === 'cp_7' && nextCp.id === 'cp_8') {
+        unmappedWarning = '途中含官方「谭仙庙」(约67km，GPX未标)，ETA按CP7计';
+      }
+
       const minsSinceLast = Math.max(0, (nowDate - lastTime) / 60000);
       const estDeltaEq = minsSinceLast / eqPace;
       const capEq = Math.min(totalEqKm, nextCp.eqKm - 0.15);
@@ -972,14 +1119,22 @@
       const minEqKm = Math.max(lastCp.eqKm, Math.min(capEq, lastCp.eqKm + estDeltaEq * 0.85));
       const maxEqKm = Math.min(nextCp.eqKm, lastCp.eqKm + estDeltaEq * 1.15);
 
+      const remEqToNext = Math.max(0, nextCp.eqKm - lastCp.eqKm);
+      const estMinToNext = remEqToNext * eqPace;
+      const etaNext = new Date(lastTime.getTime() + estMinToNext * 60000);
+      const etaNextFast = new Date(lastTime.getTime() + estMinToNext * 0.85 * 60000);
+      const etaNextSlow = new Date(lastTime.getTime() + estMinToNext * 1.15 * 60000);
+      const etaFinish = new Date(lastTime.getTime() + Math.max(0, totalEqKm - lastCp.eqKm) * eqPace * 60000);
+
       return {
         mode: 'racing', lastCp, lastTime, nextCp,
         estPoint: interpolateTrackByEqKm(estEqKm),
         rangeCoords: minsSinceLast >= 3 ? getTrackSegmentByEqRange(minEqKm, maxEqKm) : null,
-        eqPace,
-        etaNext: new Date(lastTime.getTime() + (nextCp.eqKm - lastCp.eqKm) * eqPace * 60000),
-        etaFinish: new Date(lastTime.getTime() + (totalEqKm - lastCp.eqKm) * eqPace * 60000),
-        elapsedMin: startDate ? (nowDate - startDate) / 60000 : null
+        eqPace, paceBasis,
+        etaNext, etaNextFast, etaNextSlow,
+        etaFinish,
+        elapsedMin: startDate ? (nowDate - startDate) / 60000 : null,
+        unmappedWarning
       };
     }
 
@@ -1570,20 +1725,22 @@
                 <span style="font-weight:700;color:var(--accent);">${pct}%</span>
               </div>
               <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${r.color};"></div></div>
+              <div class="rc-est-note">※ 位置为基于最近官方CP打卡的推演估算，非实时GPS；以官方打卡为准。</div>
             </div>
 
             <div class="rc-grid tabular">
               <div>
                 <div class="rc-lbl">最新确认 CP</div>
                 <div class="rc-val">${est.lastCp ? `${est.lastCp.code} ${est.lastCp.name}` : '未过点'}</div>
-                <div class="rc-sub">${est.lastTime ? formatTimeHM(est.lastTime) + ' 打卡' : '等待同步'}</div>
+                <div class="rc-sub">${est.lastTime ? formatTimeHM(est.lastTime) + ' 打卡' : '等待同步'}${est.eqPace ? ` · ${est.eqPace.toFixed(1)}'/等效km` : ''}</div>
               </div>
               <div>
-                <div class="rc-lbl">${est.mode === 'finished' ? '完赛总耗时' : '预计下一站 / 完赛'}</div>
-                <div class="rc-val">${est.mode === 'finished' ? formatDuration(est.elapsedMin) : (est.nextCp && est.etaNext ? `${est.nextCp.code} ≈ ${formatTimeHM(est.etaNext)}` : '--')}</div>
-                <div class="rc-sub">${est.etaFinish && est.mode === 'racing' ? `预计完赛 ${formatTimeHM(est.etaFinish)}` : (est.eqPace ? `等效配速 ${est.eqPace.toFixed(1)}'/km` : '—')}</div>
+                <div class="rc-lbl">${est.mode === 'finished' ? '完赛总耗时' : '下一官方 CP（粗略估计）'}</div>
+                <div class="rc-val">${est.mode === 'finished' ? formatDuration(est.elapsedMin) : (est.nextCp && est.etaNext ? `${est.nextCp.code} ${est.nextCp.name} · 预计 ${formatTimeHM(est.etaNext)}` : (est.nextCp ? `${est.nextCp.code} ${est.nextCp.name}` : '--'))}</div>
+                <div class="rc-sub">${est.mode === 'racing' && est.etaNextFast && est.etaNextSlow ? `区间 ${formatTimeHM(est.etaNextFast)}–${formatTimeHM(est.etaNextSlow)} (±15%)` : (est.etaFinish && est.mode === 'racing' ? `预计完赛 ${formatTimeHM(est.etaFinish)}` : '—')}</div>
               </div>
             </div>
+            ${est.unmappedWarning ? `<div class="rc-est-note" style="color:var(--text-muted);margin-top:4px;">ℹ️ ${est.unmappedWarning}</div>` : ''}
 
             <div class="rc-btns">
               <button data-action="splits" data-id="${r.id}" type="button" class="btn btn-soft btn-grow">录入/查看打卡</button>
@@ -1653,8 +1810,9 @@
         const est = computeRunnerEstimate(r, now);
         if (est.mode === 'waiting') lines.push(`• ${r.bib} ${r.name}：待同步打卡`);
         else if (est.mode === 'finished') lines.push(`• ${r.bib} ${r.name}：🎉 已完赛！总耗时 ${formatDuration(est.elapsedMin)}`);
-        else lines.push(`• ${r.bib} ${r.name}：已过 ${est.lastCp.code} ${est.lastCp.name}（${formatTimeHM(est.lastTime)}），当前推演约 ${est.estPoint.km.toFixed(1)}km，预计 ${formatTimeHM(est.etaNext)} 到 ${est.nextCp.code}`);
+        else lines.push(`• ${r.bib} ${r.name}：已过 ${est.lastCp.code} ${est.lastCp.name}（${formatTimeHM(est.lastTime)}），推演位置约 ${est.estPoint.km.toFixed(1)}km；下一官方CP：${est.nextCp.code} ${est.nextCp.name}，粗略预计 ${formatTimeHM(est.etaNext)}（区间 ${formatTimeHM(est.etaNextFast)}–${formatTimeHM(est.etaNextSlow)}）`);
       });
+      lines.push('※ 位置与预计到达时间为基于最近官方CP打卡的推演估算（ITRA等效距离法），非实时GPS；以官方打卡为准。');
       lines.push(`官方查成绩：${COURSE.officialUrl}`);
       document.getElementById('wechatReportText').value = lines.join('\n');
       openModal('shareModal');
@@ -1718,15 +1876,25 @@
         if (!hit) continue;
         const detail = await officialPost('/detail', { token: hit.token });
         const splits = {};
+        const extraCps = [];
         for (const cp of detail.cps || []) {
           const cpId = officialCpId(cp.segCpName);
-          if (cpId && cp.cpStopTime) splits[cpId] = String(cp.cpStopTime).replace(' ', 'T').slice(0, 16);
+          const normTime = cp.cpStopTime ? String(cp.cpStopTime).replace(' ', 'T').slice(0, 16) : '';
+          if (cpId) {
+            if (normTime) splits[cpId] = normTime;
+          } else if (cp.segCpName) {
+            extraCps.push({
+              name: String(cp.segCpName).trim(),
+              distanceKm: cp.cpDistance != null ? Number(cp.cpDistance) : null,
+              passTime: normTime || null
+            });
+          }
         }
-        const latest = (detail.cps || []).filter(c => c.cpStopTime && officialCpId(c.segCpName)).at(-1) || null;
+        const latest = (detail.cps || []).filter(c => c.cpStopTime).at(-1) || null;
         let status = 'racing';
         if (/退赛|关门|\bDNF\b|\bDNS\b/i.test(String(detail.state || ''))) status = 'dnf';
         else if ((detail.cps || []).some(c => officialCpId(c.segCpName) === 'cp_11' && c.cpStopTime)) status = 'finished';
-        else if (!Object.keys(splits).length) status = 'waiting';
+        else if (!Object.keys(splits).length && !extraCps.some(c => c.passTime)) status = 'waiting';
         out.push({
           bib,
           name: detail.name || hit.name || `朋友 ${bib}`,
@@ -1737,7 +1905,8 @@
             rankName: detail.rankName || '',
             rank: detail.rank ?? null,
             rankScore: detail.rankScore || '',
-            distanceKm: latest ? latest.cpDistance : null
+            distanceKm: latest ? latest.cpDistance : null,
+            extraCps
           }
         });
       }
@@ -1782,6 +1951,7 @@
               if (remote.name) local.name = remote.name;
               if (remote.status) local.status = remote.status;
               if (remote.splits) local.splits = { ...local.splits, ...remote.splits };
+              if (remote.official) local.official = remote.official;
             }
           });
           saveState();
@@ -2058,6 +2228,7 @@
         syncFromProxy(true);
       });
 
+      document.getElementById('openFormulaBtn').addEventListener('click', () => openModal('formulaModal'));
       document.getElementById('loadDemoBtn').addEventListener('click', loadDemoSimulation);
       document.getElementById('clearDemoBtn').addEventListener('click', clearDemoSimulation);
       document.querySelectorAll('.mob-tab').forEach(b => b.addEventListener('click', () => { state.mobileTab = b.dataset.tab; applyMobileTab(); }));
