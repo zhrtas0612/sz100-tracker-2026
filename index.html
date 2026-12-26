@@ -1424,31 +1424,27 @@
           ctx.stroke();
 
           // Cartoon trail runner sprite standing right above her estimated track position.
-          // Orient her along the course's increasing-km tangent; mirror westbound
-          // legs so the character keeps her head up instead of turning upside down.
+          // Keep her upright; use the increasing-km course direction only to pick
+          // which way she faces (left/right mirror), not to rotate her body sideways.
           const targetH = isSel ? 58 : 50;
           const aspect = a0027AvatarImg.naturalWidth / Math.max(1, a0027AvatarImg.naturalHeight);
           const targetW = targetH * aspect;
           const maxEq = TRACK_GCJ[TRACK_GCJ.length - 1].eqKm;
           const aheadEq = Math.min(maxEq, est.estPoint.eqKm + 0.2);
-          let heading = 0;
+          let forwardX = 0;
           if (aheadEq - est.estPoint.eqKm > 0.02) {
             const aheadPt = interpolateTrackByEqKm(aheadEq);
             const aheadScreen = latLonToScreen(aheadPt.lat, aheadPt.lon);
-            heading = Math.atan2(aheadScreen.y - s.y, aheadScreen.x - s.x);
+            forwardX = aheadScreen.x - s.x;
           } else {
             const prevPt = interpolateTrackByEqKm(Math.max(0, est.estPoint.eqKm - 0.2));
             const prevScreen = latLonToScreen(prevPt.lat, prevPt.lon);
-            heading = Math.atan2(s.y - prevScreen.y, s.x - prevScreen.x);
+            forwardX = s.x - prevScreen.x;
           }
-          const flipX = Math.cos(heading) < 0;
-          let spriteAngle = heading + (flipX ? Math.PI : 0);
-          if (spriteAngle > Math.PI) spriteAngle -= Math.PI * 2;
-          if (spriteAngle < -Math.PI) spriteAngle += Math.PI * 2;
+          const flipX = forwardX < 0;
           ctx.save();
           ctx.translate(s.x, s.y + 4);
           ctx.scale(flipX ? -1 : 1, 1);
-          ctx.rotate(spriteAngle);
           ctx.drawImage(a0027AvatarImg, -targetW / 2, -targetH, targetW, targetH);
           ctx.restore();
 
