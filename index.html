@@ -1660,6 +1660,90 @@
       openModal('shareModal');
     }
 
+    // ---------- Official Live Sync (Geexek allows CORS from this GitHub Pages origin) ----------
+    const OFFICIAL_API = 'https://ecc.geexek.com/api-rank/v1/event-result';
+    const OFFICIAL_CMT_ID = '34289';
+    const OFFICIAL_CP_NAMES = [
+      ['大鹏所城', 'cp_0'], ['白沙湾公园', 'cp_1'], ['田作', 'cp_3'],
+      ['小瘾', 'cp_4'], ['光背', 'cp_5'], ['马峦山', 'cp_6'],
+      ['深蓄能', 'cp_7'], ['翠岭', 'cp_8'], ['菠萝山', 'cp_10'], ['大梅沙', 'cp_11']
+    ];
+
+    function officialCpId(name) {
+      const clean = String(name || '').replace(/\s+/g, '');
+      const row = OFFICIAL_CP_NAMES.find(([key]) => clean.includes(key));
+      return row ? row[1] : null;
+    }
+
+    async function officialPost(path, body) {
+      const res = await fetch(`${OFFICIAL_API}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error(`官方接口 HTTP ${res.status}`);
+      const json = await res.json();
+      if (json.code !== 200) throw new Error(json.message || `官方接口 ${json.code}`);
+      return json.data;
+    }
+
+    async function fetchOfficialRunners() {
+      const bibs = state.runners.map(r => String(r.bib).toUpperCase());
+      if (!bibs.length) return [];
+      const gr = await fetch(`${OFFICIAL_API}/group-rank/${OFFICIAL_CMT_ID}`, { cache: 'no-store' });
+      if (!gr.ok) throw new Error(`官方榜单 HTTP ${gr.status}`);
+      const gj = await gr.json();
+      if (gj.code !== 200) throw new Error(gj.message || '官方榜单返回异常');
+      const groups = gj.data?.groupList || [];
+      const primary = groups.find(g => String(g.itemName || '').includes('100公里')) || groups[0];
+      const boards = primary?.rankList || [];
+      const hits = new Map();
+      for (const board of boards) {
+        let pageNo = 1, pageCount = 1;
+        do {
+          const data = await officialPost('/rank', { rankId: String(board.rankId), pageNo, pageSize: 200 });
+          for (const e of data.eventResultRankList || []) {
+            const bib = String(e.markNo || '').toUpperCase();
+            if (bibs.includes(bib) && !hits.has(bib)) hits.set(bib, e);
+          }
+          pageCount = data.pageCount || 1;
+          pageNo += 1;
+        } while (pageNo <= pageCount && pageNo <= 10);
+        if (bibs.every(b => hits.has(b))) break;
+      }
+      const out = [];
+      for (const bib of bibs) {
+        const hit = hits.get(bib);
+        if (!hit) continue;
+        const detail = await officialPost('/detail', { token: hit.token });
+        const splits = {};
+        for (const cp of detail.cps || []) {
+          const cpId = officialCpId(cp.segCpName);
+          if (cpId && cp.cpStopTime) splits[cpId] = String(cp.cpStopTime).replace(' ', 'T').slice(0, 16);
+        }
+        const latest = (detail.cps || []).filter(c => c.cpStopTime && officialCpId(c.segCpName)).at(-1) || null;
+        let status = 'racing';
+        if (/退赛|关门|\bDNF\b|\bDNS\b/i.test(String(detail.state || ''))) status = 'dnf';
+        else if ((detail.cps || []).some(c => officialCpId(c.segCpName) === 'cp_11' && c.cpStopTime)) status = 'finished';
+        else if (!Object.keys(splits).length) status = 'waiting';
+        out.push({
+          bib,
+          name: detail.name || hit.name || `朋友 ${bib}`,
+          status,
+          splits,
+          official: {
+            state: detail.state || '',
+            rankName: detail.rankName || '',
+            rank: detail.rank ?? null,
+            rankScore: detail.rankScore || '',
+            distanceKm: latest ? latest.cpDistance : null
+          }
+        });
+      }
+      return out;
+    }
+
     // ---------- Optional Proxy Sync (No Fake Online State) ----------
     async function syncFromProxy(manual = false) {
       if (!state.proxyUrl) {
@@ -1675,9 +1759,22 @@
         const base = state.proxyUrl.replace(/\/$/, '');
         const url = base.includes('/api/runners') ? `${base}${sep}bibs=${encodeURIComponent(bibs)}` : `${base}/api/runners?bibs=${encodeURIComponent(bibs)}`;
         const urlWithStamp = `${url}${url.includes('?') ? '&' : '?'}_=${Date.now()}`;
-        const resp = await fetch(urlWithStamp, { cache: 'no-store' });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
+        let data;
+        if (state.proxyUrl === LIVE_SYNC_URL) {
+          try {
+            data = { runners: await fetchOfficialRunners() };
+          } catch (officialErr) {
+            // The GitHub Actions snapshot is a fallback if the official
+            // interface is briefly unavailable or its CORS policy changes.
+            const fallback = await fetch(`${urlWithStamp}`, { cache: 'no-store' });
+            if (!fallback.ok) throw officialErr;
+            data = await fallback.json();
+          }
+        } else {
+          const resp = await fetch(urlWithStamp, { cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          data = await resp.json();
+        }
         if (Array.isArray(data.runners)) {
           data.runners.forEach(remote => {
             const local = state.runners.find(r => r.bib.toUpperCase() === String(remote.bib).toUpperCase());
@@ -1689,13 +1786,13 @@
           });
           saveState();
           renderAll();
-          updateSyncStatusUI('ok', `代理已同步 ${formatTimeHM(new Date())}`);
+          updateSyncStatusUI('ok', `已自动同步 ${formatTimeHM(new Date())}`);
           if (manual) {
             msgEl.style.background = 'rgba(16,185,129,0.16)';
             msgEl.style.color = 'var(--accent)';
             msgEl.textContent = '同步成功！已拉取最新打卡记录。';
             msgEl.classList.remove('hidden');
-            showToast('代理同步成功');
+            showToast('同步成功');
           }
         }
       } catch (err) {
