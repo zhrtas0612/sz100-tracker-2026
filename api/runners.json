@@ -1,5 +1,5 @@
 {
-  "source": "Geexek public live ranking API (100KM + 35KM)",
+  "source": "Geexek public live ranking API (100KM + 35KM + ETA v2 cohort)",
   "runners": [
     {
       "bib": "A0027",
@@ -63,14 +63,15 @@
         "cp_0": "2026-12-26T06:00",
         "cp_1": "2026-12-26T08:35",
         "cp_3": "2026-12-26T12:21",
-        "cp_4": "2026-12-26T14:42"
+        "cp_4": "2026-12-26T14:42",
+        "cp_5": "2026-12-26T16:42"
       },
       "official": {
-        "state": "小瘾·翠未央",
+        "state": "光背",
         "rankName": "100公里组男子榜",
-        "rank": 310,
-        "rankScore": "08:41:36",
-        "distanceKm": 38.9,
+        "rank": 319,
+        "rankScore": "10:42:23",
+        "distanceKm": 46.1,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -116,14 +117,15 @@
         "cp_0": "2026-12-26T06:00",
         "cp_1": "2026-12-26T08:26",
         "cp_3": "2026-12-26T12:38",
-        "cp_4": "2026-12-26T15:05"
+        "cp_4": "2026-12-26T15:05",
+        "cp_5": "2026-12-26T16:52"
       },
       "official": {
-        "state": "小瘾·翠未央",
+        "state": "光背",
         "rankName": "100公里组男子榜",
-        "rank": 336,
-        "rankScore": "09:05:18",
-        "distanceKm": 38.9,
+        "rank": 328,
+        "rankScore": "10:52:00",
+        "distanceKm": 46.1,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -213,14 +215,15 @@
           "cp_0": "2026-12-26T06:00",
           "cp_1": "2026-12-26T08:35",
           "cp_3": "2026-12-26T12:21",
-          "cp_4": "2026-12-26T14:42"
+          "cp_4": "2026-12-26T14:42",
+          "cp_5": "2026-12-26T16:42"
         },
         "official": {
-          "state": "小瘾·翠未央",
+          "state": "光背",
           "rankName": "100公里组男子榜",
-          "rank": 310,
-          "rankScore": "08:41:36",
-          "distanceKm": 38.9,
+          "rank": 319,
+          "rankScore": "10:42:23",
+          "distanceKm": 46.1,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -266,14 +269,15 @@
           "cp_0": "2026-12-26T06:00",
           "cp_1": "2026-12-26T08:26",
           "cp_3": "2026-12-26T12:38",
-          "cp_4": "2026-12-26T15:05"
+          "cp_4": "2026-12-26T15:05",
+          "cp_5": "2026-12-26T16:52"
         },
         "official": {
-          "state": "小瘾·翠未央",
+          "state": "光背",
           "rankName": "100公里组男子榜",
-          "rank": 336,
-          "rankScore": "09:05:18",
-          "distanceKm": 38.9,
+          "rank": 328,
+          "rankScore": "10:52:00",
+          "distanceKm": 46.1,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -301,5 +305,34 @@
         }
       }
     ]
+  },
+  "cohortBenchmarks": {
+    "100k": {
+      "cp_0->cp_1": {
+        "n": 12,
+        "medianMin": 114
+      },
+      "cp_1->cp_3": {
+        "n": 12,
+        "medianMin": 174.9
+      },
+      "cp_3->cp_4": {
+        "n": 12,
+        "medianMin": 112.6
+      },
+      "cp_4->cp_5": {
+        "n": 12,
+        "medianMin": 77.9
+      },
+      "cp_5->cp_6": {
+        "n": 12,
+        "medianMin": 64.9
+      },
+      "cp_6->cp_7": {
+        "n": 5,
+        "medianMin": 125.2
+      }
+    },
+    "35k": {}
   }
 }

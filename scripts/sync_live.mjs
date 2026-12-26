@@ -151,6 +151,74 @@ function runnerFromDetail(detail, bib, fallbackName, group = '100k') {
   };
 }
 
+
+function median(arr) {
+  if (!arr.length) return null;
+  const s = arr.slice().sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+async function sampleCohortBenchmarks(group, boardId, existingDetails = []) {
+  const segSamples = new Map();
+  const addDetail = (detail) => {
+    const pts = [];
+    for (const cp of detail.cps || []) {
+      const id = cpIdFor(cp.segCpName, group);
+      if (id && cp.cpStopTime) {
+        const ts = Date.parse(String(cp.cpStopTime).replace(' ', 'T'));
+        if (Number.isFinite(ts)) pts.push({ id, ts });
+      }
+    }
+    for (let i = 1; i < pts.length; i++) {
+      const dt = (pts[i].ts - pts[i - 1].ts) / 60000;
+      if (dt > 5 && dt < 900) {
+        const key = `${pts[i - 1].id}->${pts[i].id}`;
+        if (!segSamples.has(key)) segSamples.set(key, []);
+        segSamples.get(key).push(dt);
+      }
+    }
+  };
+  existingDetails.forEach(addDetail);
+
+  try {
+    const entries = boardCache.get(`${boardId}:10`)
+      || boardCache.get(`${boardId}:1`)
+      || await getBoardEntries(String(boardId), 1);
+    const active = entries.filter(e => e.token && e.state && !/未出发/i.test(String(e.state)));
+    const maxSample = 12;
+    // Stratified mid-pack sampling (25%–85%) to avoid top-elite skew without extra requests
+    const startIdx = active.length >= 20 ? Math.floor(active.length * 0.25) : 0;
+    const endIdx = active.length >= 20 ? Math.max(startIdx + maxSample, Math.floor(active.length * 0.85)) : active.length;
+    const span = Math.max(1, Math.min(active.length, endIdx) - startIdx);
+    const step = Math.max(1, Math.floor(span / maxSample));
+    let fetched = 0;
+    for (let i = startIdx; i < Math.min(active.length, endIdx) && fetched < maxSample; i += step) {
+      await sleep(220);
+      try {
+        const detail = await postJson(`${API}/detail`, { token: active[i].token });
+        addDetail(detail);
+        fetched++;
+      } catch (err) {
+        if (/429/.test(String(err.message || ''))) {
+          console.error(`cohort [${group}]: hit 429, stopping cohort sampling gracefully`);
+          break;
+        }
+      }
+    }
+  } catch (err) {
+    console.error(`cohort [${group}] skipped: ${err.message}`);
+  }
+
+  const out = {};
+  for (const [key, vals] of segSamples.entries()) {
+    if (vals.length >= 5) {
+      out[key] = { n: vals.length, medianMin: Math.round(median(vals) * 10) / 10 };
+    }
+  }
+  return out;
+}
+
 async function main() {
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
   const cmptId = String(config.cmptId || '34289');
@@ -220,10 +288,15 @@ async function main() {
     groupsOut[group].push(runner);
   }
 
+  const cohortBenchmarks = {
+    '100k': await sampleCohortBenchmarks('100k', '190802'),
+    '35k': await sampleCohortBenchmarks('35k', '191301')
+  };
   const next = {
-    source: 'Geexek public live ranking API (100KM + 35KM)',
+    source: 'Geexek public live ranking API (100KM + 35KM + ETA v2 cohort)',
     runners: out,
-    groups: groupsOut
+    groups: groupsOut,
+    cohortBenchmarks
   };
   const serialized = JSON.stringify(next, null, 2) + '\n';
   let old = '';
