@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 深圳100 跑山赛 · 亲友实时追踪看板（大陆极速版）</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="2026 深圳100 跑山赛亲友实时追踪看板：A0027 与 12 个 CP，支持添加朋友、打卡推演与亲友分享。" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-sub: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --input-bg: #f1f5f9;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.14);
+      --sky: #0284c7;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --map-bg: #e2e8f0;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+    html.dark {
+      --bg: #020617;
+      --panel: #0f172a;
+      --panel-sub: #1e293b;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --input-bg: #1e293b;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --sky: #0ea5e9;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --map-bg: #0b1220;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+    a { text-decoration: none; color: inherit; }
+    svg.ico { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* Header */
+    .topbar {
+      height: 56px;
+      padding: 0 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--accent); color: #fff;
+      font-weight: 800; font-size: 11px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-info { min-width: 0; }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; }
+    .brand-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill-badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+      white-space: nowrap;
+    }
+    .brand-sub { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: var(--text-muted); }
+    .status-dot.ok { background: var(--accent); }
+    .status-dot.err { background: var(--rose); }
+
+    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--input-bg); color: var(--text); transition: opacity .15s, background .15s;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-sky { background: var(--sky); color: #fff; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); }
+    .btn-danger-soft { background: rgba(244, 63, 94, 0.14); color: var(--rose); }
+
+    /* Tribute Banner */
+    .tribute-bar {
+      padding: 6px 14px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(14, 165, 233, 0.12));
+      border-bottom: 1px solid rgba(16, 185, 129, 0.32);
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      flex-shrink: 0;
+      z-index: 28;
+    }
+    .tribute-text { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .tribute-tag {
+      display: inline-flex; align-items: center;
+      padding: 1px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 700;
+      background: var(--accent); color: #fff;
+      flex-shrink: 0;
+    }
+    .tribute-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .tribute-link:hover { opacity: 0.82; }
+    .tribute-note { font-size: 11px; color: var(--text-muted); }
+
+    /* Shared Banner */
+    .shared-banner {
+      padding: 8px 14px;
+      background: rgba(245, 158, 11, 0.14);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--amber);
+      font-size: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Main Layout */
+    .main { flex: 1; display: flex; min-height: 0; overflow: hidden; position: relative; }
+    .sidebar {
+      width: 380px; flex-shrink: 0;
+      background: var(--panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0; z-index: 20;
+    }
+    .side-head { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+    .side-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .side-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .count-chip { padding: 2px 7px; border-radius: 999px; font-size: 11px; background: var(--input-bg); color: var(--text-muted); font-weight: 600; }
+
+    .search-box { position: relative; }
+    .search-box svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .search-input {
+      width: 100%; padding: 7px 10px 7px 32px; border-radius: 8px; font-size: 12px;
+      background: var(--input-bg); border: 1px solid transparent; outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .filter-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+    .filter-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--input-bg); color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
+    }
+    .filter-pill.active { background: var(--accent); color: #fff; }
+
+    .runner-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .runner-list::-webkit-scrollbar { width: 6px; }
+    .runner-list::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 3px; }
+
+    .runner-card {
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--panel-sub); cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .runner-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .rc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rc-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .bib-tag { padding: 2px 8px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+    .rc-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-badge { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+    .st-racing { background: rgba(16,185,129,0.16); color: var(--accent); }
+    .st-finished { background: rgba(245,158,11,0.16); color: var(--amber); }
+    .st-dnf { background: rgba(244,63,94,0.16); color: var(--rose); }
+    .st-waiting { background: var(--input-bg); color: var(--text-muted); }
+
+    .rc-prog { margin-top: 10px; }
+    .rc-prog-meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: var(--text-muted); }
+    .prog-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width .25s; }
+
+    .rc-grid {
+      margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      padding: 8px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .rc-lbl { color: var(--text-muted); font-size: 10px; }
+    .rc-val { font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rc-sub { color: var(--text-muted); font-size: 10px; margin-top: 1px; }
+
+    .rc-btns { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; gap: 6px; }
+    .rc-btns .btn { font-size: 11px; padding: 5px 8px; }
+    .rc-btns .btn-grow { flex: 1; }
+
+    .side-foot {
+      padding: 10px 12px; border-top: 1px solid var(--border); background: var(--panel-sub);
+      flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
+    }
+    .side-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted); }
+    .side-hint { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+    /* Right Panel: Map + Elevation */
+    .right-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+    .map-wrap { flex: 1; position: relative; min-height: 300px; background: var(--map-bg); overflow: hidden; }
+    #mapCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    #mapCanvas:active { cursor: grabbing; }
+    .map-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+    /* Floating Map Controls */
+    .map-zoom {
+      position: absolute; top: 12px; left: 12px; z-index: 20;
+      display: flex; flex-direction: column; border-radius: 10px; overflow: hidden;
+      background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .map-zoom button {
+      width: 34px; height: 34px; font-size: 18px; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .map-zoom button:first-child { border-bottom: 1px solid var(--border); }
+    .map-zoom button:hover { background: var(--input-bg); }
+
+    .map-tools {
+      position: absolute; top: 12px; right: 12px; z-index: 20;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    }
+    .map-pill-group {
+      display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px;
+      background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .map-pill-group button {
+      padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 600; color: var(--text-muted);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .map-pill-group button.active { background: var(--accent); color: #fff; }
+
+    .map-legend {
+      position: absolute; bottom: 12px; left: 12px; z-index: 20;
+      padding: 7px 11px; border-radius: 10px;
+      background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow);
+      font-size: 11px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .map-attr {
+      position: absolute; bottom: 12px; right: 12px; z-index: 20;
+      padding: 3px 8px; border-radius: 6px; font-size: 10px;
+      background: rgba(15, 23, 42, 0.72); color: #cbd5e1;
+    }
+
+    /* Map Popup */
+    .map-popup {
+      position: absolute; z-index: 25; min-width: 190px; max-width: 240px;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow);
+      font-size: 12px; line-height: 1.55; pointer-events: auto;
+      transform: translate(-50%, calc(-100% - 14px));
+    }
+    .map-popup-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 4px; }
+
+    /* Profile Pane */
+    .profile-pane {
+      flex-shrink: 0; background: var(--panel); border-top: 1px solid var(--border); padding: 10px 14px;
+    }
+    .profile-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .profile-title { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .profile-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 12px; }
+    .profile-canvas-wrap { position: relative; height: 146px; width: 100%; }
+    #elevCanvas { width: 100%; height: 100%; display: block; }
+    .elev-tip {
+      position: absolute; pointer-events: none; z-index: 15;
+      padding: 5px 9px; border-radius: 7px; font-size: 11px;
+      background: rgba(15, 23, 42, 0.92); color: #f8fafc; border: 1px solid rgba(148,163,184,0.3);
+      white-space: nowrap; transform: translate(-50%, -115%);
+    }
+
+    /* Mobile Bottom Nav */
+    .mob-nav {
+      display: none; height: 54px; background: var(--panel); border-top: 1px solid var(--border);
+      grid-template-columns: repeat(3, 1fr); flex-shrink: 0; z-index: 30;
+    }
+    .mob-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .mob-tab.active { color: var(--accent); }
+
+    /* Modals */
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 100; background: rgba(2, 6, 23, 0.65);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 88vh; display: flex; flex-direction: column;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45); overflow: hidden;
+    }
+    .modal.modal-lg { max-width: 560px; }
+    .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h3 { font-size: 14px; font-weight: 700; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 12px; }
+    .modal-foot { padding: 10px 16px; border-top: 1px solid var(--border); background: var(--panel-sub); display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+    .input {
+      width: 100%; padding: 8px 10px; border-radius: 8px; font-size: 12px;
+      background: var(--input-bg); border: 1px solid var(--border); outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+    .color-row { display: flex; gap: 8px; align-items: center; }
+    .color-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; }
+    .color-dot.active { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
+    .split-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--panel-sub); border: 1px solid var(--border);
+    }
+    .toast {
+      position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%); z-index: 200;
+      padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: #0f172a; color: #f8fafc; box-shadow: var(--shadow);
+    }
+    html.dark .toast { background: #f8fafc; color: #0f172a; }
+
+    @media (max-width: 1023px) {
+      .hide-sm { display: none !important; }
+      .sidebar { width: 100%; border-right: none; }
+      .mob-nav { display: grid; }
+      .profile-canvas-wrap { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">SZ100</div>
+      <div class="brand-info">
+        <div class="brand-title-row">
+          <h1 class="brand-title">2026 深圳100 亲友追踪</h1>
+          <span class="pill-badge hide-sm">100KM改线 · 82.39km · +4871m</span>
+        </div>
+        <div class="brand-sub">
+          <span>大鹏所城 → 大梅沙</span>
+          <span>·</span>
+          <span id="liveClock" class="tabular">--:--:--</span>
+          <span class="hide-sm">·</span>
+          <span id="syncStatusWrap" class="hide-sm" style="display:inline-flex;align-items:center;gap:4px;">
+            <span id="syncDot" class="status-dot"></span>
+            <span id="syncStatusText">未接代理 · 手动模式</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a href="https://ranking.geexek.com/?tk=387ee0ad94e11f2a08ffdd7943e79753dd125ea9d51a95ed1999b36f5d18336c" target="_blank" rel="noopener noreferrer" class="btn">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span class="hide-sm">官方查成绩</span>
+      </a>
+      <button id="voiceToggleBtn" type="button" class="btn" title="切换语音播报">
+        <svg id="voiceSvg" class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        <span id="voiceLabel" class="hide-sm">语音关</span>
+      </button>
+      <button id="shareBtn" type="button" class="btn btn-primary">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span class="hide-sm">分享亲友群</span>
+      </button>
+      <button id="proxyBtn" type="button" class="btn btn-icon" title="自动同步代理配置">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+      </button>
+      <button id="themeToggleBtn" type="button" class="btn btn-icon" title="切换明暗主题">
+        <svg id="themeSvg" class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Prominent Inspiration & Tribute Banner -->
+  <div class="tribute-bar" role="note" aria-label="灵感来源与参考致敬">
+    <div class="tribute-text">
+      <span class="tribute-tag">灵感致敬</span>
+      <span>设计灵感与交互参考自 <strong>JKSS（杰克蜀黍）</strong> 的</span>
+      <a class="tribute-link" href="https://race.nue.dog/races/ninghai-100-2026/" target="_blank" rel="noopener noreferrer">
+        <span>宁海 100 实时追踪看板</span>
+        <svg class="ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+      <span>，特此致谢。</span>
+    </div>
+    <span class="tribute-note">本页为亲友独立自制追踪工具，非原作或官方合作</span>
+  </div>
+
+  <!-- Shared Banner -->
+  <div id="sharedBanner" class="shared-banner hidden">
+    <span>正在查看<strong>好友分享的关注单</strong>（只读预览），包含最新参赛号与打卡推演。</span>
+    <div style="display:flex;gap:6px;">
+      <button id="importSharedBtn" type="button" class="btn btn-primary" style="padding:4px 10px;">保存到我的关注</button>
+      <button id="exitSharedBtn" type="button" class="btn" style="padding:4px 10px;">返回我的关注</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <!-- Left Sidebar -->
+    <aside id="panelList" class="sidebar">
+      <div class="side-head">
+        <div class="side-head-row">
+          <div class="side-title">我的关注 <span id="runnerCountBadge" class="count-chip tabular">1/100</span></div>
+          <button id="addRunnerBtn" type="button" class="btn btn-sky">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span>添加朋友</span>
+          </button>
+        </div>
+
+        <div class="search-box">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="搜索参赛号或姓名（如 A0027）..." />
+        </div>
+
+        <div class="filter-row">
+          <button data-status="all" type="button" class="filter-pill active">全部</button>
+          <button data-status="racing" type="button" class="filter-pill">正在比赛</button>
+          <button data-status="waiting" type="button" class="filter-pill">待同步打卡</button>
+          <button data-status="finished" type="button" class="filter-pill">已完赛</button>
+          <button data-status="dnf" type="button" class="filter-pill">退赛/关门</button>
+        </div>
+      </div>
+
+      <div id="runnerList" class="runner-list"></div>
+
+      <div class="side-foot">
+        <div class="side-foot-row">
+          <span>大陆极速版 · 零境外依赖</span>
+          <div style="display:flex;gap:6px;">
+            <button id="loadDemoBtn" type="button" class="btn btn-soft" style="padding:4px 8px;font-size:11px;">体验推演演示</button>
+            <button id="clearDemoBtn" type="button" class="btn btn-danger-soft hidden" style="padding:4px 8px;font-size:11px;">清除演示</button>
+          </div>
+        </div>
+        <div class="side-hint">点「官方查成绩」看最新过点后，点卡片「录入打卡」即可实时推演山中位置与预计到站时间；支持随时添加更多朋友参赛号。</div>
+      </div>
+    </aside>
+
+    <!-- Right Pane: Map + Elevation -->
+    <section id="panelMapWrap" class="right-pane">
+      <div id="panelMap" class="map-wrap">
+        <canvas id="mapCanvas"></canvas>
+        <div id="mapPopup" class="map-popup hidden"></div>
+
+        <!-- Zoom Controls -->
+        <div class="map-zoom">
+          <button id="zoomInBtn" type="button" title="放大">+</button>
+          <button id="zoomOutBtn" type="button" title="缩小">−</button>
+        </div>
+
+        <!-- Top Right Map Controls -->
+        <div class="map-tools">
+          <div class="map-pill-group">
+            <button data-layer="amap_road" type="button" class="layer-btn active">高德街道</button>
+            <button data-layer="amap_sat" type="button" class="layer-btn">高德卫星</button>
+            <button data-layer="amap_dark" type="button" class="layer-btn">暗色模式</button>
+          </div>
+          <div class="map-pill-group">
+            <button id="fitCourseBtn" type="button">
+              <svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>全赛道</span>
+            </button>
+            <button id="toggleCpLabelsBtn" type="button" class="active">CP标签</button>
+          </div>
+        </div>
+
+        <!-- Bottom Legend -->
+        <div class="map-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#10b981;"></span>已确认 CP</span>
+          <span class="leg-item"><span class="leg-dot" style="border:2px solid #f59e0b;background:rgba(245,158,11,0.3);"></span>估算位置</span>
+          <span class="leg-item"><span style="width:16px;height:6px;border-radius:4px;background:rgba(245,158,11,0.45);display:inline-block;"></span>±15% 推演范围</span>
+        </div>
+        <div class="map-attr">高德底图 (GCJ-02 已纠偏)</div>
+      </div>
+
+      <!-- Elevation Profile -->
+      <div id="panelProfile" class="profile-pane">
+        <div class="profile-head">
+          <div class="profile-title">
+            <span>赛道海拔剖面 (82.39 km · +4871 m)</span>
+            <span id="profileRunnerTag" class="count-chip tabular"></span>
+          </div>
+          <div class="profile-meta tabular">
+            <span>最低 3m</span>
+            <span>最高 717m</span>
+            <span>12 个补给/计时点</span>
+          </div>
+        </div>
+        <div class="profile-canvas-wrap">
+          <canvas id="elevCanvas"></canvas>
+          <div id="elevTip" class="elev-tip hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mob-nav">
+    <button data-tab="list" type="button" class="mob-tab active">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>关注列表</span>
+    </button>
+    <button data-tab="map" type="button" class="mob-tab">
+      <svg class="ico" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <span>赛道地图</span>
+    </button>
+    <button data-tab="profile" type="button" class="mob-tab">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M8 3l4 8 5-5 5 15H2L8 3z"/></svg>
+      <span>海拔剖面</span>
+    </button>
+  </nav>
+
+  <!-- Modal 1: Add / Edit Friend -->
+  <div id="runnerModal" class="modal-mask hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="runnerModalTitle">添加关注朋友</h3>
+        <button data-close-modal="runnerModal" type="button" class="btn btn-icon"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <form id="runnerForm">
+        <div class="modal-body">
+          <input type="hidden" id="editRunnerId" />
+          <div class="field-grid">
+            <div class="field">
+              <label>参赛号 *</label>
+              <input id="inputBib" class="input" type="text" required placeholder="例如 A0027" style="text-transform:uppercase;" />
+            </div>
+            <div class="field">
+              <label>姓名 / 昵称</label>
+              <input id="inputName" class="input" type="text" placeholder="方便亲友识别" />
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label>当前状态</label>
+              <select id="inputStatus" class="input">
+                <option value="waiting">待同步打卡</option>
+                <option value="racing">正在比赛</option>
+                <option value="finished">已完赛</option>
+                <option value="dnf">退赛 / 被关门</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>发枪时间</label>
+              <input id="inputStartTime" class="input" type="datetime-local" value="2026-12-26T06:00" />
+            </div>
+          </div>
+          <div class="field">
+            <label>地图标记颜色</label>
+            <div class="color-row">
+              <button type="button" data-color="#10b981" class="color-dot active" style="background:#10b981;"></button>
+              <button type="button" data-color="#f59e0b" class="color-dot" style="background:#f59e0b;"></button>
+              <button type="button" data-color="#0ea5e9" class="color-dot" style="background:#0ea5e9;"></button>
+              <button type="button" data-color="#f43f5e" class="color-dot" style="background:#f43f5e;"></button>
+              <button type="button" data-color="#a855f7" class="color-dot" style="background:#a855f7;"></button>
+              <button type="button" data-color="#ec4899" class="color-dot" style="background:#ec4899;"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button data-close-modal="runnerModal" type="button" class="btn">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Splits -->
+  <div id="splitsModal" class="modal-mask hidden">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3 id="splitsModalTitle">录入 CP 打卡时间</h3>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">填完过点时间后，自动按等效距离推演当前位置与预计到站时间</div>
+        </div>
+        <button data-close-modal="splitsModal" type="button" class="btn btn-icon"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div id="splitsFormBody" class="modal-body"></div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button id="clearSplitsBtn" type="button" class="btn btn-danger-soft">清空全部打卡</button>
+        <div style="display:flex;gap:8px;">
+          <button data-close-modal="splitsModal" type="button" class="btn">取消</button>
+          <button id="saveSplitsBtn" type="button" class="btn btn-primary">保存并重新推演</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Share -->
+  <div id="shareModal" class="modal-mask hidden">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3>分享给亲友群</h3>
+        <button data-close-modal="shareModal" type="button" class="btn btn-icon"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>1. 生成关注单同步链接（含所有朋友参赛号与最新打卡）</label>
+          <div style="display:flex;gap:8px;">
+            <input id="shareUrlInput" class="input" type="text" readonly style="font-family:monospace;font-size:11px;" />
+            <button id="copyShareUrlBtn" type="button" class="btn btn-primary">复制链接</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>2. 复制微信群文字战报</label>
+          <textarea id="wechatReportText" class="input" rows="5" readonly style="line-height:1.55;"></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button id="copyReportBtn" type="button" class="btn btn-sky">复制文字战报</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>3. 备份 / 导入 JSON 名单</label>
+          <div style="display:flex;gap:8px;">
+            <button id="exportJsonBtn" type="button" class="btn">导出 JSON</button>
+            <label class="btn" style="cursor:pointer;">导入 JSON<input id="importJsonInput" type="file" accept=".json" class="hidden" /></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Proxy -->
+  <div id="proxyModal" class="modal-mask hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>自动同步代理配置（可选）</h3>
+        <button data-close-modal="proxyModal" type="button" class="btn btn-icon"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:11px;color:var(--text-muted);line-height:1.6;">
+          未配置代理时，看板以「手动模式」运行，不显示假在线状态。如需 60 秒自动同步赛客打卡，可部署压缩包内的腾讯云 SCF / 阿里云 FC（或 Cloudflare Worker）代理并将 HTTPS 地址填在此处。
+        </p>
+        <div class="field">
+          <label>国内云函数 / Worker 代理地址（HTTPS）</label>
+          <input id="proxyUrlInput" class="input" type="url" placeholder="例如 https://your-fc-or-scf-domain/api/runners" style="font-family:monospace;font-size:11px;" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input id="autoSyncCheckbox" type="checkbox" />
+          <span>开启 60 秒自动轮询同步</span>
+        </label>
+        <div id="proxyTestMsg" class="hidden" style="padding:8px 10px;border-radius:8px;font-size:11px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="syncNowBtn" type="button" class="btn btn-sky">立即测试同步</button>
+        <button id="saveProxyBtn" type="button" class="btn btn-primary">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // Embedded official 2026 Shenzhen 100 (100KM Rerouted) GPX data (WGS-84)
+    const COURSE = {"raceName":"2026 FUGA 深圳100 跑山赛 · 100KM(改线)","officialUrl":"https://ranking.geexek.com/?tk=387ee0ad94e11f2a08ffdd7943e79753dd125ea9d51a95ed1999b36f5d18336c","totalKm":82.39,"totalGain":4871,"totalLoss":4876,"minEle":3,"maxEle":711,"checkpoints":[{"id":"cp_0","code":"START","name":"大鹏所城","rawName":"起点~大鹏所城","kind":"start","lat":22.59684,"lon":114.50895,"ele":9,"km":0.0,"gain":0,"loss":0,"segKm":0.0,"segGain":0,"eqKm":0.0},{"id":"cp_1","code":"CP1","name":"白沙湾公园","rawName":"CP1~白沙湾公园","kind":"cp","lat":22.66043,"lon":114.49736,"ele":15,"km":12.97,"gain":627,"loss":611,"segKm":12.97,"segGain":627,"eqKm":19.24},{"id":"cp_2","code":"WP1","name":"土地庙","rawName":"WP1~土地庙","kind":"wp","lat":22.67112,"lon":114.45763,"ele":293,"km":19.82,"gain":1412,"loss":1112,"segKm":6.85,"segGain":785,"eqKm":33.94},{"id":"cp_3","code":"CP2","name":"田作","rawName":"CP2~田作","kind":"cp","lat":22.6646,"lon":114.4086,"ele":133,"km":26.36,"gain":1881,"loss":1767,"segKm":6.54,"segGain":469,"eqKm":45.17},{"id":"cp_4","code":"CP3","name":"小瘾·翠未央","rawName":"CP3~小瘾·翠未央","kind":"cp","lat":22.63984,"lon":114.34907,"ele":156,"km":38.11,"gain":2429,"loss":2283,"segKm":11.75,"segGain":548,"eqKm":62.4},{"id":"cp_5","code":"CP4","name":"光背","rawName":"CP4~光背","kind":"cp","lat":22.63162,"lon":114.30937,"ele":378,"km":45.23,"gain":2820,"loss":2467,"segKm":7.12,"segGain":391,"eqKm":73.43},{"id":"cp_6","code":"CP5","name":"马峦山西北门","rawName":"CP5~马峦山西北门","kind":"cp","lat":22.65997,"lon":114.28787,"ele":59,"km":51.31,"gain":3008,"loss":2964,"segKm":6.08,"segGain":188,"eqKm":81.38},{"id":"cp_7","code":"CP6","name":"深蓄能停车场","rawName":"CP6~深蓄能停车场","kind":"cp","lat":22.62583,"lon":114.26208,"ele":523,"km":59.62,"gain":3874,"loss":3361,"segKm":8.31,"segGain":866,"eqKm":98.36},{"id":"cp_8","code":"CP7","name":"翠岭水库","rawName":"CP7~翠岭水库","kind":"cp","lat":22.60384,"lon":114.25561,"ele":344,"km":72.38,"gain":4344,"loss":4015,"segKm":12.76,"segGain":470,"eqKm":115.82},{"id":"cp_9","code":"WP2","name":"大水坑驿站","rawName":"WP1~大水坑驿站","kind":"wp","lat":22.59137,"lon":114.27949,"ele":47,"km":76.83,"gain":4570,"loss":4526,"segKm":4.45,"segGain":226,"eqKm":122.53},{"id":"cp_10","code":"TP1","name":"菠萝山","rawName":"TP1-菠萝山","kind":"tp","lat":22.59554,"lon":114.29019,"ele":269,"km":78.75,"gain":4864,"loss":4599,"segKm":1.92,"segGain":294,"eqKm":127.39},{"id":"cp_11","code":"FINISH","name":"大梅沙滨海公园","rawName":"终点～大梅沙滨海公园","kind":"finish","lat":22.59644,"lon":114.30343,"ele":6,"km":82.39,"gain":4871,"loss":4876,"segKm":3.64,"segGain":7,"eqKm":131.09}],"track":[[22.59683,114.50894,11.0,0.0,0.0],[22.59803,114.50815,14.8,0.16,3.0],[22.59746,114.50684,9.8,0.31,3.0],[22.59727,114.50548,9.5,0.47,3.0],[22.59693,114.50408,9.8,0.62,3.0],[22.59726,114.50282,11.4,0.77,3.0],[22.59802,114.5016,22.0,0.92,14.0],[22.59859,114.50022,22.0,1.08,14.0],[22.59922,114.49907,22.0,1.24,14.0],[22.60059,114.49919,22.0,1.39,14.0],[22.602,114.4993,22.0,1.55,14.0],[22.60341,114.49944,22.0,1.71,14.0],[22.60478,114.49956,23.9,1.86,14.0],[22.60617,114.49967,28.4,2.01,21.0],[22.60756,114.49981,35.0,2.17,27.0],[22.60893,114.49991,43.1,2.32,33.0],[22.61025,114.50027,57.6,2.48,47.0],[22.61106,114.49948,63.7,2.63,53.0],[22.61209,114.49854,60.8,2.79,56.0],[22.61268,114.49714,57.2,2.95,56.0],[22.61301,114.49613,46.2,3.1,56.0],[22.61163,114.4962,40.3,3.26,56.0],[22.61046,114.49686,43.0,3.41,56.0],[22.6106,114.49621,65.2,3.57,78.0],[22.61091,114.49533,80.6,3.73,96.0],[22.61217,114.49496,100.6,3.88,114.0],[22.61341,114.49447,131.0,4.03,147.0],[22.61474,114.49448,163.5,4.18,178.0],[22.61596,114.49392,201.1,4.34,217.0],[22.61723,114.4939,262.9,4.49,279.0],[22.61856,114.494,316.8,4.64,331.0],[22.61969,114.49395,348.1,4.79,362.0],[22.6207,114.49353,333.1,4.95,366.0],[22.62177,114.49273,313.3,5.11,366.0],[22.62279,114.49191,300.0,5.26,366.0],[22.62318,114.4908,296.0,5.42,373.0],[22.62422,114.48992,294.1,5.57,389.0],[22.62426,114.48852,300.7,5.72,402.0],[22.62487,114.48749,288.1,5.88,402.0],[22.62466,114.48629,270.6,6.03,402.0],[22.62473,114.48509,282.9,6.18,414.0],[22.6245,114.48372,275.1,6.34,414.0],[22.62561,114.48292,299.0,6.51,436.0],[22.62658,114.48363,301.4,6.66,444.0],[22.62767,114.4829,319.5,6.81,460.0],[22.62715,114.48181,324.0,6.96,468.0],[22.62813,114.48099,378.6,7.11,524.0],[22.62914,114.48006,451.7,7.27,597.0],[22.629,114.47873,464.8,7.42,614.0],[22.63017,114.47821,426.9,7.58,614.0],[22.63137,114.47867,384.5,7.73,614.0],[22.63256,114.47838,306.5,7.88,614.0],[22.63363,114.47795,268.0,8.03,614.0],[22.63495,114.47794,232.7,8.19,614.0],[22.63593,114.47883,221.1,8.34,614.0],[22.6367,114.47944,195.7,8.49,614.0],[22.63771,114.47876,136.8,8.64,614.0],[22.63846,114.47904,123.9,8.8,614.0],[22.63851,114.48047,122.5,8.96,614.0],[22.63857,114.48197,115.0,9.11,614.0],[22.6389,114.48336,100.6,9.26,614.0],[22.63929,114.48461,86.7,9.42,614.0],[22.63949,114.48606,75.3,9.57,614.0],[22.64025,114.48727,63.0,9.73,614.0],[22.64128,114.48817,51.2,9.88,614.0],[22.64246,114.48861,38.9,10.03,614.0],[22.64383,114.48836,30.5,10.19,614.0],[22.64261,114.48903,23.5,10.34,614.0],[22.64255,114.4893,21.0,10.5,614.0],[22.64377,114.4887,21.0,10.65,614.0],[22.64502,114.48814,21.0,10.8,614.0],[22.64621,114.48806,20.1,10.96,614.0],[22.64704,114.48907,17.1,11.11,614.0],[22.64774,114.49041,14.4,11.27,614.0],[22.64854,114.49129,13.0,11.42,614.0],[22.64986,114.49101,12.8,11.57,614.0],[22.6512,114.49088,13.3,11.72,614.0],[22.65251,114.4914,14.9,11.88,614.0],[22.65367,114.49222,15.7,12.03,614.0],[22.65468,114.49328,17.1,12.19,617.0],[22.65582,114.49416,19.5,12.35,617.0],[22.65702,114.49488,18.6,12.51,620.0],[22.65829,114.49558,18.1,12.67,620.0],[22.65934,114.49649,19.6,12.82,620.0],[22.66039,114.49741,27.0,12.97,627.0],[22.66175,114.49775,38.3,13.13,637.0],[22.66189,114.49638,52.3,13.28,652.0],[22.66252,114.49547,77.6,13.44,678.0],[22.66371,114.49497,99.2,13.59,699.0],[22.66456,114.49398,125.4,13.75,723.0],[22.66536,114.49315,159.3,13.9,759.0],[22.66649,114.49245,182.6,14.06,783.0],[22.6662,114.49116,210.0,14.22,810.0],[22.66733,114.49107,254.1,14.37,852.0],[22.66862,114.4915,290.4,14.53,890.0],[22.66928,114.49127,328.2,14.69,927.0],[22.66977,114.49253,346.5,14.84,945.0],[22.67026,114.49226,382.2,15.0,982.0],[22.67093,114.49182,427.2,15.15,1025.0],[22.67161,114.49157,475.0,15.3,1075.0],[22.67221,114.49056,535.4,15.45,1135.0],[22.67267,114.48923,598.5,15.61,1198.0],[22.67275,114.48781,621.3,15.76,1222.0],[22.67249,114.48635,633.7,15.92,1234.0],[22.67203,114.48501,642.5,16.07,1240.0],[22.67208,114.48367,642.5,16.22,1240.0],[22.67194,114.48224,669.4,16.37,1268.0],[22.67144,114.48089,654.8,16.53,1272.0],[22.67113,114.47949,675.3,16.68,1293.0],[22.67101,114.47804,705.8,16.83,1324.0],[22.67045,114.47705,678.5,16.99,1327.0],[22.66921,114.47659,621.3,17.14,1327.0],[22.6679,114.47618,568.5,17.29,1327.0],[22.6667,114.47555,537.2,17.45,1327.0],[22.66554,114.47505,560.3,17.6,1349.0],[22.66496,114.47375,611.9,17.75,1401.0],[22.66519,114.4725,606.9,17.91,1408.0],[22.66547,114.47114,546.2,18.06,1408.0],[22.66629,114.46996,495.1,18.22,1408.0],[22.66701,114.46882,478.4,18.37,1408.0],[22.66761,114.46745,461.6,18.53,1408.0],[22.66893,114.46715,416.0,18.69,1408.0],[22.66916,114.46604,396.5,18.84,1408.0],[22.66971,114.46477,370.2,19.0,1408.0],[22.67005,114.46351,363.3,19.15,1408.0],[22.67047,114.46218,354.9,19.3,1408.0],[22.67042,114.46072,358.9,19.46,1412.0],[22.67049,114.45927,332.9,19.62,1412.0],[22.67089,114.45801,312.6,19.77,1412.0],[22.67108,114.45764,312.2,19.82,1412.0],[22.67078,114.45643,328.5,19.98,1427.0],[22.67078,114.455,367.3,20.14,1466.0],[22.67149,114.45389,438.7,20.29,1539.0],[22.67197,114.45268,454.3,20.44,1561.0],[22.67254,114.45143,484.9,20.59,1592.0],[22.67242,114.44997,504.5,20.75,1610.0],[22.67274,114.44857,525.5,20.9,1630.0],[22.67212,114.4473,568.4,21.06,1673.0],[22.67116,114.44638,553.4,21.21,1681.0],[22.67002,114.44563,527.2,21.37,1681.0],[22.6688,114.44537,554.4,21.52,1705.0],[22.66807,114.44424,528.5,21.68,1709.0],[22.66804,114.44275,493.3,21.83,1712.0],[22.66755,114.44139,488.4,21.99,1716.0],[22.66751,114.44002,438.4,22.14,1716.0],[22.6673,114.43868,431.2,22.29,1719.0],[22.66625,114.43789,426.8,22.45,1729.0],[22.66619,114.43646,451.9,22.6,1754.0],[22.66581,114.43508,477.4,22.76,1779.0],[22.66568,114.43364,438.5,22.92,1779.0],[22.66503,114.43237,403.1,23.08,1779.0],[22.66456,114.43105,419.5,23.23,1795.0],[22.66443,114.42965,422.7,23.38,1806.0],[22.66407,114.42831,422.7,23.54,1809.0],[22.66377,114.42695,451.8,23.69,1837.0],[22.66465,114.42596,492.0,23.85,1877.0],[22.66372,114.42491,476.5,24.0,1881.0],[22.66272,114.42402,450.5,24.15,1881.0],[22.66183,114.42289,406.2,24.31,1881.0],[22.66075,114.42225,359.9,24.47,1881.0],[22.65995,114.42115,327.1,24.62,1881.0],[22.66104,114.4212,296.3,24.77,1881.0],[22.66158,114.41993,265.9,24.93,1881.0],[22.66205,114.41868,255.4,25.09,1881.0],[22.66206,114.41727,239.2,25.24,1881.0],[22.663,114.41724,221.5,25.4,1881.0],[22.66372,114.41594,187.9,25.55,1881.0],[22.66404,114.41454,162.4,25.71,1881.0],[22.66464,114.41317,138.5,25.87,1881.0],[22.66464,114.41164,137.2,26.04,1881.0],[22.66454,114.41017,129.6,26.19,1881.0],[22.66462,114.40872,125.6,26.35,1881.0],[22.6646,114.4086,124.9,26.36,1881.0],[22.66352,114.40773,112.5,26.52,1881.0],[22.66304,114.40631,111.6,26.68,1881.0],[22.66287,114.40487,106.7,26.83,1881.0],[22.66255,114.40345,104.1,26.99,1881.0],[22.66186,114.40209,102.9,27.15,1881.0],[22.66158,114.40071,99.5,27.3,1881.0],[22.66119,114.39928,94.5,27.46,1881.0],[22.66067,114.39793,105.2,27.62,1891.0],[22.65957,114.39708,94.2,27.77,1891.0],[22.65952,114.3962,95.2,27.92,1895.0],[22.65959,114.39528,96.5,28.08,1895.0],[22.65867,114.39416,96.7,28.23,1895.0],[22.65773,114.39311,94.1,28.38,1895.0],[22.65756,114.39196,79.4,28.54,1895.0],[22.65763,114.39145,83.9,28.69,1898.0],[22.65636,114.39181,89.6,28.84,1906.0],[22.65511,114.39228,101.1,29.0,1916.0],[22.65399,114.39216,126.3,29.15,1941.0],[22.65342,114.39154,143.5,29.3,1958.0],[22.65298,114.39016,159.3,29.46,1975.0],[22.65225,114.38988,162.8,29.62,1979.0],[22.65121,114.38965,169.1,29.77,1985.0],[22.65027,114.38866,168.4,29.93,1985.0],[22.6496,114.38767,183.0,30.08,1999.0],[22.64902,114.38694,182.2,30.23,2002.0],[22.64783,114.38653,185.0,30.38,2005.0],[22.6468,114.38621,195.7,30.54,2013.0],[22.64601,114.38531,219.5,30.7,2038.0],[22.64665,114.38406,217.9,30.85,2041.0],[22.64543,114.38359,261.9,31.0,2082.0],[22.64413,114.3832,280.4,31.16,2102.0],[22.64294,114.38255,267.5,31.31,2102.0],[22.64242,114.38155,253.4,31.47,2102.0],[22.6412,114.38168,262.7,31.62,2108.0],[22.63992,114.38117,282.7,31.78,2129.0],[22.63991,114.37994,305.9,31.93,2150.0],[22.64039,114.37865,335.8,32.09,2185.0],[22.64032,114.37727,352.6,32.24,2197.0],[22.64098,114.37627,342.6,32.4,2197.0],[22.64217,114.37578,356.9,32.55,2217.0],[22.64302,114.37478,393.5,32.71,2251.0],[22.64378,114.37364,404.7,32.86,2265.0],[22.64509,114.37319,398.8,33.02,2265.0],[22.64622,114.37245,404.9,33.18,2277.0],[22.64699,114.37131,420.5,33.33,2294.0],[22.64632,114.36997,374.9,33.49,2294.0],[22.64522,114.36915,293.3,33.65,2294.0],[22.64445,114.36799,246.4,33.8,2294.0],[22.64356,114.36723,210.8,33.95,2294.0],[22.64444,114.36613,174.6,34.11,2294.0],[22.64529,114.3651,146.5,34.26,2294.0],[22.64519,114.36401,136.8,34.41,2294.0],[22.64394,114.36388,141.4,34.56,2302.0],[22.64286,114.36336,121.9,34.72,2305.0],[22.64358,114.36244,93.7,34.87,2305.0],[22.64435,114.3621,83.9,35.02,2305.0],[22.64494,114.36162,95.5,35.18,2313.0],[22.64395,114.36134,110.3,35.33,2330.0],[22.6431,114.36103,124.8,35.49,2344.0],[22.64271,114.35976,147.0,35.64,2367.0],[22.64329,114.3585,146.6,35.8,2367.0],[22.64396,114.35762,153.5,35.95,2377.0],[22.64319,114.35711,145.7,36.1,2377.0],[22.64398,114.35651,152.5,36.25,2384.0],[22.64488,114.3556,164.5,36.4,2395.0],[22.64427,114.35527,154.6,36.56,2395.0],[22.64313,114.35531,147.3,36.71,2395.0],[22.64362,114.35398,165.5,36.87,2410.0],[22.64366,114.35251,168.8,37.02,2419.0],[22.64258,114.35328,156.0,37.17,2419.0],[22.64137,114.35395,155.6,37.33,2419.0],[22.64027,114.35416,159.6,37.48,2422.0],[22.63945,114.35302,157.2,37.63,2422.0],[22.63897,114.3517,158.5,37.78,2422.0],[22.63895,114.35028,164.3,37.93,2429.0],[22.63981,114.34928,158.4,38.08,2429.0],[22.63985,114.34908,156.5,38.11,2429.0],[22.63841,114.34919,151.6,38.28,2429.0],[22.63811,114.34785,158.5,38.43,2435.0],[22.63824,114.34643,157.9,38.59,2439.0],[22.63743,114.34525,169.3,38.74,2449.0],[22.6362,114.34527,166.9,38.9,2449.0],[22.63493,114.34494,165.2,39.05,2455.0],[22.63375,114.3448,182.1,39.21,2471.0],[22.63336,114.34352,219.5,39.36,2508.0],[22.6337,114.34218,243.8,39.51,2534.0],[22.63396,114.34091,261.5,39.66,2552.0],[22.63344,114.3398,312.2,39.82,2603.0],[22.63223,114.34024,340.1,39.98,2631.0],[22.63105,114.3401,346.1,40.13,2648.0],[22.63049,114.33901,341.1,40.28,2652.0],[22.6291,114.33885,340.3,40.44,2652.0],[22.62892,114.33748,342.9,40.59,2652.0],[22.62835,114.33616,378.2,40.75,2686.0],[22.62756,114.33527,374.4,40.9,2697.0],[22.62627,114.33508,377.5,41.05,2712.0],[22.62562,114.3338,364.7,41.21,2720.0],[22.62568,114.33239,315.9,41.37,2720.0],[22.62608,114.33109,309.2,41.53,2720.0],[22.6273,114.33044,311.8,41.69,2720.0],[22.62706,114.32927,309.5,41.84,2720.0],[22.62781,114.32813,319.3,41.99,2728.0],[22.62857,114.3271,332.1,42.15,2741.0],[22.62975,114.32649,323.9,42.31,2741.0],[22.63108,114.32622,319.0,42.47,2741.0],[22.631,114.32495,307.0,42.62,2741.0],[22.63156,114.32395,305.3,42.77,2741.0],[22.63192,114.32329,301.9,42.92,2741.0],[22.63225,114.32198,306.8,43.08,2748.0],[22.6321,114.32094,305.2,43.24,2751.0],[22.63338,114.32105,314.7,43.39,2758.0],[22.63434,114.32113,324.8,43.54,2770.0],[22.63406,114.32015,339.3,43.69,2784.0],[22.635,114.31944,360.0,43.85,2804.0],[22.6356,114.31823,365.6,44.0,2811.0],[22.63524,114.31684,359.5,44.15,2811.0],[22.63541,114.31575,354.4,44.3,2811.0],[22.63561,114.31447,356.0,44.46,2811.0],[22.63463,114.31358,353.9,44.63,2811.0],[22.63415,114.3123,356.0,44.79,2811.0],[22.63289,114.31161,359.0,44.95,2814.0],[22.63201,114.31051,361.5,45.1,2817.0],[22.63162,114.30935,364.9,45.23,2820.0],[22.63231,114.30809,361.7,45.39,2820.0],[22.63251,114.30713,378.2,45.54,2834.0],[22.63184,114.30588,382.5,45.69,2837.0],[22.63109,114.30519,392.9,45.84,2848.0],[22.63169,114.30402,422.2,46.0,2876.0],[22.63228,114.30289,448.3,46.16,2902.0],[22.63231,114.30149,460.4,46.31,2916.0],[22.63246,114.30014,462.1,46.46,2919.0],[22.63226,114.29873,460.7,46.61,2919.0],[22.63282,114.29748,467.3,46.77,2926.0],[22.63345,114.29625,459.5,46.92,2926.0],[22.63405,114.2949,477.2,47.08,2941.0],[22.63518,114.29418,464.4,47.23,2947.0],[22.63643,114.29406,422.9,47.39,2947.0],[22.63773,114.29387,426.0,47.54,2950.0],[22.63908,114.29351,433.4,47.7,2957.0],[22.64033,114.29321,435.1,47.85,2963.0],[22.64074,114.29443,418.5,48.01,2963.0],[22.64186,114.29502,412.6,48.16,2963.0],[22.6431,114.29465,394.5,48.32,2963.0],[22.64444,114.29496,389.7,48.47,2963.0],[22.64571,114.29527,387.6,48.63,2963.0],[22.64706,114.2955,375.5,48.78,2963.0],[22.64823,114.29621,367.7,48.94,2963.0],[22.64949,114.29665,380.3,49.09,2976.0],[22.65055,114.29724,368.1,49.24,2976.0],[22.6517,114.29747,333.7,49.4,2976.0],[22.65276,114.29675,295.6,49.55,2976.0],[22.65407,114.29641,282.7,49.71,2976.0],[22.65531,114.2964,270.2,49.86,2979.0],[22.65605,114.29521,219.9,50.02,2979.0],[22.65582,114.29384,160.8,50.18,2979.0],[22.6561,114.29262,133.1,50.33,2979.0],[22.6571,114.29188,151.2,50.49,2994.0],[22.65844,114.29177,164.3,50.64,3008.0],[22.65903,114.29122,132.9,50.8,3008.0],[22.6596,114.29,112.5,50.95,3008.0],[22.66069,114.28915,95.3,51.1,3008.0],[22.66035,114.28798,54.5,51.26,3008.0],[22.65996,114.28782,56.5,51.31,3008.0],[22.6607,114.28667,55.9,51.46,3008.0],[22.66048,114.28527,60.4,51.61,3011.0],[22.6607,114.28381,64.2,51.76,3021.0],[22.66087,114.28232,63.8,51.92,3021.0],[22.66111,114.28089,70.4,52.07,3031.0],[22.66129,114.27942,63.2,52.22,3031.0],[22.66149,114.27794,78.3,52.38,3046.0],[22.66228,114.27687,77.0,52.53,3050.0],[22.66281,114.27548,77.9,52.69,3058.0],[22.66268,114.27407,78.4,52.84,3073.0],[22.66208,114.27298,135.1,52.99,3127.0],[22.66092,114.27242,187.8,53.15,3180.0],[22.66018,114.27172,227.7,53.3,3220.0],[22.6594,114.27122,275.3,53.46,3270.0],[22.6583,114.27054,330.9,53.61,3326.0],[22.65812,114.26927,377.7,53.76,3372.0],[22.6573,114.26939,429.3,53.92,3422.0],[22.65712,114.26794,449.3,54.08,3443.0],[22.65744,114.26667,458.1,54.23,3453.0],[22.65765,114.26525,466.9,54.38,3460.0],[22.65779,114.2638,439.2,54.53,3460.0],[22.65786,114.26232,399.9,54.69,3460.0],[22.6576,114.26104,349.3,54.84,3460.0],[22.65668,114.2599,291.6,55.0,3460.0],[22.65666,114.25873,287.2,55.15,3460.0],[22.65601,114.25905,311.3,55.31,3482.0],[22.65482,114.25831,326.1,55.46,3496.0],[22.65379,114.25742,340.5,55.61,3511.0],[22.65251,114.25688,352.0,55.77,3523.0],[22.6513,114.25633,370.8,55.93,3542.0],[22.65017,114.25557,376.8,56.08,3546.0],[22.64879,114.25544,363.5,56.24,3549.0],[22.64759,114.25486,380.9,56.39,3566.0],[22.64632,114.25457,388.7,56.54,3573.0],[22.64506,114.25444,398.2,56.7,3582.0],[22.6439,114.25423,438.3,56.86,3623.0],[22.64326,114.25337,455.2,57.01,3640.0],[22.64199,114.25357,472.7,57.17,3657.0],[22.64078,114.25415,501.0,57.32,3686.0],[22.63948,114.25412,543.3,57.48,3726.0],[22.6381,114.25421,573.2,57.63,3758.0],[22.63704,114.25412,615.1,57.78,3799.0],[22.63635,114.25541,611.1,57.94,3799.0],[22.63552,114.2566,588.2,58.1,3799.0],[22.63468,114.25776,569.3,58.25,3799.0],[22.6339,114.25891,575.6,58.41,3809.0],[22.63288,114.25977,614.9,58.56,3851.0],[22.63189,114.26071,634.9,58.72,3870.0],[22.63077,114.26144,630.5,58.87,3874.0],[22.62945,114.26128,599.1,59.02,3874.0],[22.62822,114.26133,550.6,59.18,3874.0],[22.62755,114.26167,530.7,59.34,3874.0],[22.62663,114.26218,522.4,59.49,3874.0],[22.62591,114.26222,525.5,59.62,3874.0],[22.62533,114.26161,529.0,59.78,3877.0],[22.6256,114.26034,531.8,59.93,3881.0],[22.62463,114.25929,532.9,60.08,3884.0],[22.62363,114.25822,532.9,60.24,3884.0],[22.62254,114.25754,532.5,60.39,3884.0],[22.62157,114.25683,532.5,60.54,3884.0],[22.62036,114.25653,531.9,60.69,3884.0],[22.62023,114.25559,532.5,60.85,3884.0],[22.62146,114.25525,537.5,61.01,3887.0],[22.62148,114.25487,526.0,61.17,3887.0],[22.62039,114.2553,516.6,61.32,3887.0],[22.6191,114.25538,506.8,61.47,3887.0],[22.6202,114.25509,498.9,61.63,3887.0],[22.62127,114.25436,490.1,61.79,3887.0],[22.62216,114.25344,477.0,61.94,3887.0],[22.62255,114.25208,496.5,62.09,3904.0],[22.62299,114.25075,488.5,62.25,3911.0],[22.62308,114.24936,450.2,62.4,3911.0],[22.62319,114.24792,456.1,62.55,3919.0],[22.62312,114.24648,512.4,62.7,3977.0],[22.62319,114.24517,568.9,62.86,4032.0],[22.62263,114.24389,529.3,63.01,4032.0],[22.62194,114.24263,480.9,63.16,4032.0],[22.62103,114.24169,456.9,63.32,4032.0],[22.62041,114.24041,439.3,63.48,4032.0],[22.61949,114.23924,418.0,63.63,4032.0],[22.61894,114.23788,397.7,63.79,4032.0],[22.61868,114.23646,377.9,63.94,4032.0],[22.618,114.23533,357.5,64.1,4032.0],[22.61758,114.23401,335.9,64.25,4032.0],[22.61635,114.23339,311.4,64.41,4032.0],[22.61525,114.23276,292.4,64.56,4032.0],[22.61445,114.23156,272.1,64.71,4032.0],[22.61363,114.23162,253.8,64.87,4032.0],[22.61427,114.23286,240.5,65.02,4032.0],[22.61467,114.23431,233.3,65.18,4032.0],[22.615,114.23558,234.5,65.33,4032.0],[22.61376,114.23606,231.6,65.49,4032.0],[22.6131,114.2374,204.6,65.64,4032.0],[22.61351,114.23867,200.7,65.8,4032.0],[22.6127,114.23975,181.5,65.96,4032.0],[22.61144,114.24012,160.6,66.11,4032.0],[22.6115,114.24131,152.7,66.26,4035.0],[22.61013,114.24153,116.3,66.42,4035.0],[22.60887,114.24223,101.7,66.58,4035.0],[22.60777,114.24319,87.7,66.74,4035.0],[22.60794,114.24451,92.8,66.89,4038.0],[22.60677,114.24363,84.1,67.05,4038.0],[22.60556,114.24279,70.2,67.22,4038.0],[22.60436,114.24356,80.2,67.38,4045.0],[22.6039,114.24483,94.0,67.53,4060.0],[22.6043,114.24526,119.3,67.69,4085.0],[22.605,114.24441,116.5,67.84,4085.0],[22.60589,114.24477,126.6,68.0,4092.0],[22.6058,114.24556,147.7,68.15,4113.0],[22.60505,114.24642,154.9,68.3,4120.0],[22.60423,114.24736,153.9,68.46,4124.0],[22.60373,114.24843,156.5,68.61,4127.0],[22.60287,114.24943,168.3,68.76,4139.0],[22.60315,114.24954,185.5,68.92,4153.0],[22.60317,114.25021,203.5,69.07,4171.0],[22.60442,114.24961,222.0,69.22,4190.0],[22.60523,114.24848,224.7,69.38,4198.0],[22.60617,114.24771,239.6,69.54,4220.0],[22.60715,114.24707,239.9,69.69,4220.0],[22.60724,114.24696,240.8,69.85,4227.0],[22.60759,114.24828,262.0,70.0,4248.0],[22.60636,114.24817,270.8,70.15,4256.0],[22.60578,114.24945,280.7,70.31,4266.0],[22.60519,114.25077,295.7,70.46,4282.0],[22.60451,114.25197,296.2,70.61,4282.0],[22.60513,114.25262,314.4,70.76,4301.0],[22.60533,114.25158,322.0,70.92,4312.0],[22.60618,114.25096,337.3,71.07,4328.0],[22.60593,114.25232,337.4,71.22,4328.0],[22.6066,114.25366,341.2,71.38,4331.0],[22.60736,114.2548,338.2,71.54,4331.0],[22.60835,114.25552,344.6,71.7,4338.0],[22.60775,114.25656,343.7,71.86,4338.0],[22.60639,114.2569,335.7,72.02,4338.0],[22.60541,114.25605,339.9,72.17,4341.0],[22.60418,114.25559,341.2,72.33,4344.0],[22.60381,114.25561,339.4,72.38,4344.0],[22.60306,114.25651,326.5,72.53,4344.0],[22.60242,114.25778,314.1,72.69,4348.0],[22.60192,114.25892,351.5,72.84,4385.0],[22.60234,114.25988,373.0,73.0,4407.0],[22.60233,114.26111,393.8,73.15,4431.0],[22.60169,114.26237,352.4,73.31,4431.0],[22.60147,114.26366,348.9,73.46,4434.0],[22.60089,114.26492,334.1,73.61,4434.0],[22.6006,114.26611,332.5,73.77,4442.0],[22.60002,114.26721,343.8,73.92,4451.0],[22.60028,114.26769,362.3,74.08,4469.0],[22.60061,114.26892,365.4,74.23,4475.0],[22.60124,114.27015,354.4,74.38,4475.0],[22.60189,114.27126,373.5,74.54,4496.0],[22.60315,114.27175,390.2,74.7,4511.0],[22.60439,114.27229,425.7,74.85,4548.0],[22.60409,114.27365,431.0,75.01,4563.0],[22.60317,114.27464,397.9,75.16,4563.0],[22.60207,114.27532,366.6,75.32,4563.0],[22.60077,114.27574,327.1,75.47,4563.0],[22.59969,114.27641,330.5,75.62,4570.0],[22.59852,114.27713,303.2,75.78,4570.0],[22.59727,114.27772,277.1,75.93,4570.0],[22.59605,114.27708,231.0,76.09,4570.0],[22.5948,114.27701,193.5,76.24,4570.0],[22.59348,114.27714,168.3,76.39,4570.0],[22.59305,114.27834,129.1,76.54,4570.0],[22.59232,114.2795,82.6,76.7,4570.0],[22.59137,114.27951,53.1,76.83,4570.0],[22.59092,114.27937,44.3,76.98,4570.0],[22.59083,114.28078,46.0,77.14,4573.0],[22.59057,114.28222,53.3,77.29,4580.0],[22.59114,114.28352,62.0,77.44,4589.0],[22.59115,114.28493,70.4,77.6,4596.0],[22.59204,114.28527,92.7,77.75,4618.0],[22.59226,114.28648,129.5,77.91,4658.0],[22.59309,114.28732,169.6,78.06,4698.0],[22.59379,114.28836,219.0,78.22,4744.0],[22.59494,114.28854,272.8,78.37,4798.0],[22.59597,114.28862,333.6,78.53,4859.0],[22.59555,114.2895,283.9,78.68,4864.0],[22.59554,114.29017,273.5,78.75,4864.0],[22.59489,114.29142,260.6,78.9,4864.0],[22.59402,114.29253,240.8,79.06,4864.0],[22.59277,114.29298,208.5,79.21,4864.0],[22.59152,114.29342,216.2,79.37,4871.0],[22.59045,114.29413,191.9,79.52,4871.0],[22.58911,114.29435,148.7,79.67,4871.0],[22.58828,114.29541,132.3,79.82,4871.0],[22.58759,114.29663,111.7,79.98,4871.0],[22.58729,114.29805,90.5,80.13,4871.0],[22.58669,114.29938,78.9,80.28,4871.0],[22.58567,114.30035,60.2,80.44,4871.0],[22.58459,114.30108,37.8,80.6,4871.0],[22.58451,114.3018,8.0,80.75,4871.0],[22.58583,114.30204,8.1,80.91,4871.0],[22.58704,114.3019,6.1,81.06,4871.0],[22.5879,114.30083,3.3,81.21,4871.0],[22.58882,114.29992,3.5,81.37,4871.0],[22.58994,114.29939,3.9,81.52,4871.0],[22.59127,114.29944,5.4,81.67,4871.0],[22.59232,114.30033,6.2,81.82,4871.0],[22.59338,114.30121,6.0,81.97,4871.0],[22.59457,114.30198,6.0,82.13,4871.0],[22.5957,114.30281,6.0,82.28,4871.0],[22.59644,114.30343,6.0,82.39,4871.0]]};
+
+    // ---------- WGS-84 to GCJ-02 (AutoNavi / Gaode) Coordinate Transform ----------
+    const PI = Math.PI;
+    const A_AXIS = 6378245.0;
+    const EE = 0.00669342162296594323;
+
+    function transformLat(x, y) {
+      let ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+      ret += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
+      ret += (20.0 * Math.sin(y * PI) + 40.0 * Math.sin(y / 3.0 * PI)) * 2.0 / 3.0;
+      ret += (160.0 * Math.sin(y / 12.0 * PI) + 320.0 * Math.sin(y * PI / 30.0)) * 2.0 / 3.0;
+      return ret;
+    }
+
+    function transformLon(x, y) {
+      let ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+      ret += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
+      ret += (20.0 * Math.sin(x * PI) + 40.0 * Math.sin(x / 3.0 * PI)) * 2.0 / 3.0;
+      ret += (150.0 * Math.sin(x / 12.0 * PI) + 300.0 * Math.sin(x / 30.0 * PI)) * 2.0 / 3.0;
+      return ret;
+    }
+
+    function wgs84ToGcj02(lat, lon) {
+      if (lon < 72.004 || lon > 137.8347 || lat < 0.8293 || lat > 55.8271) {
+        return { lat, lon };
+      }
+      let dLat = transformLat(lon - 105.0, lat - 35.0);
+      let dLon = transformLon(lon - 105.0, lat - 35.0);
+      const radLat = lat / 180.0 * PI;
+      let magic = Math.sin(radLat);
+      magic = 1 - EE * magic * magic;
+      const sqrtMagic = Math.sqrt(magic);
+      dLat = (dLat * 180.0) / ((A_AXIS * (1 - EE)) / (magic * sqrtMagic) * PI);
+      dLon = (dLon * 180.0) / (A_AXIS / sqrtMagic * Math.cos(radLat) * PI);
+      return { lat: lat + dLat, lon: lon + dLon };
+    }
+
+    // Pre-compute GCJ-02 coordinates for entire GPX track & all 12 checkpoints
+    const TRACK_GCJ = COURSE.track.map(p => {
+      const g = wgs84ToGcj02(p[0], p[1]);
+      return { lat: g.lat, lon: g.lon, ele: p[2], km: p[3], gain: p[4], eqKm: p[3] + p[4] / 100.0 };
+    });
+    const CPS_GCJ = COURSE.checkpoints.map(cp => {
+      const g = wgs84ToGcj02(cp.lat, cp.lon);
+      return { ...cp, gcjLat: g.lat, gcjLon: g.lon };
+    });
+
+    // ---------- App State ----------
+    const STORAGE_KEY = 'sz100_tracker_cn_v1';
+    const DEFAULT_RUNNERS = [
+      {
+        id: 'r_a0027',
+        bib: 'A0027',
+        name: '朋友 A0027',
+        color: '#10b981',
+        status: 'waiting',
+        startTime: '2026-12-26T06:00',
+        splits: {}
+      }
+    ];
+
+    let state = {
+      runners: [],
+      selectedId: null,
+      statusFilter: 'all',
+      searchQuery: '',
+      voiceEnabled: false,
+      showCpLabels: true,
+      activeLayer: 'amap_road',
+      proxyUrl: '',
+      autoSync: false,
+      isSharedMode: false,
+      isDemoMode: false,
+      mobileTab: 'list'
+    };
+
+    let selectedColor = '#10b981';
+    let editingSplitsRunnerId = null;
+    let syncIntervalId = null;
+
+    // ---------- Utilities ----------
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function speak(text) {
+      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-CN';
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('已复制到剪贴板'); } catch (e) { showToast('请手动长按复制'); }
+      document.body.removeChild(ta);
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatTimeHM(d) { return (!d || isNaN(d.getTime())) ? '--:--' : `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+    function formatDuration(mins) {
+      if (!isFinite(mins) || mins < 0) return '--';
+      return `${Math.floor(mins / 60)}h${pad2(Math.round(mins % 60))}m`;
+    }
+    function toLocalDatetimeValue(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+    function parseIsoLocal(str) {
+      if (!str) return null;
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function updateSyncStatusUI(kind, text) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncStatusText');
+      dot.className = 'status-dot' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : '');
+      txt.textContent = text;
+    }
+
+    function saveState() {
+      if (state.isSharedMode) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          runners: state.runners,
+          proxyUrl: state.proxyUrl,
+          autoSync: state.autoSync,
+          isDemoMode: state.isDemoMode
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      if (location.hash && location.hash.startsWith('#share=')) {
+        try {
+          const payload = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(7)))));
+          if (Array.isArray(payload.runners) && payload.runners.length > 0) {
+            state.runners = payload.runners;
+            state.proxyUrl = payload.proxyUrl || '';
+            state.isSharedMode = true;
+            state.selectedId = state.runners[0].id;
+            document.getElementById('sharedBanner').classList.remove('hidden');
+            return;
+          }
+        } catch (e) {}
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (Array.isArray(saved.runners) && saved.runners.length > 0) {
+            state.runners = saved.runners;
+            state.proxyUrl = saved.proxyUrl || '';
+            state.autoSync = Boolean(saved.autoSync);
+            state.isDemoMode = Boolean(saved.isDemoMode);
+            state.selectedId = state.runners[0].id;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.runners = JSON.parse(JSON.stringify(DEFAULT_RUNNERS));
+      state.selectedId = state.runners[0].id;
+    }
+
+    // ---------- Equivalent-Distance Estimation (Outputs GCJ-02 for Map) ----------
+    function interpolateTrackByEqKm(targetEqKm) {
+      const maxEq = TRACK_GCJ[TRACK_GCJ.length - 1].eqKm;
+      const clamped = Math.max(0, Math.min(maxEq, targetEqKm));
+      for (let i = 1; i < TRACK_GCJ.length; i++) {
+        const prev = TRACK_GCJ[i - 1];
+        const curr = TRACK_GCJ[i];
+        if (curr.eqKm >= clamped) {
+          const r = curr.eqKm > prev.eqKm ? (clamped - prev.eqKm) / (curr.eqKm - prev.eqKm) : 0;
+          return {
+            lat: prev.lat + (curr.lat - prev.lat) * r,
+            lon: prev.lon + (curr.lon - prev.lon) * r,
+            ele: prev.ele + (curr.ele - prev.ele) * r,
+            km: prev.km + (curr.km - prev.km) * r,
+            gain: prev.gain + (curr.gain - prev.gain) * r,
+            eqKm: clamped
+          };
+        }
+      }
+      return TRACK_GCJ[TRACK_GCJ.length - 1];
+    }
+
+    function getTrackSegmentByEqRange(eqMin, eqMax) {
+      const pts = [];
+      const sPt = interpolateTrackByEqKm(eqMin);
+      pts.push({ lat: sPt.lat, lon: sPt.lon });
+      for (let i = 0; i < TRACK_GCJ.length; i++) {
+        if (TRACK_GCJ[i].eqKm > eqMin && TRACK_GCJ[i].eqKm < eqMax) {
+          pts.push({ lat: TRACK_GCJ[i].lat, lon: TRACK_GCJ[i].lon });
+        }
+      }
+      const ePt = interpolateTrackByEqKm(eqMax);
+      pts.push({ lat: ePt.lat, lon: ePt.lon });
+      return pts;
+    }
+
+    function computeRunnerEstimate(runner, nowDate) {
+      const cps = CPS_GCJ;
+      const startDate = parseIsoLocal(runner.splits.cp_0 || runner.startTime);
+      let lastIdx = -1;
+      let lastTime = null;
+      const recorded = [];
+      cps.forEach((cp, idx) => {
+        const t = parseIsoLocal(runner.splits[cp.id]);
+        if (t) { recorded.push({ idx, cp, time: t }); lastIdx = idx; lastTime = t; }
+      });
+      const totalEqKm = cps[cps.length - 1].eqKm;
+
+      if (runner.status === 'finished' || lastIdx === cps.length - 1) {
+        const fin = cps[cps.length - 1];
+        const totalMin = (lastTime && startDate) ? (lastTime - startDate) / 60000 : null;
+        return {
+          mode: 'finished', lastCp: fin, lastTime, nextCp: null,
+          estPoint: { lat: fin.gcjLat, lon: fin.gcjLon, km: fin.km, gain: fin.gain, ele: fin.ele, eqKm: fin.eqKm },
+          rangeCoords: null, eqPace: totalMin && totalEqKm > 0 ? totalMin / totalEqKm : null,
+          etaNext: null, etaFinish: lastTime, elapsedMin: totalMin
+        };
+      }
+
+      if (recorded.length === 0) {
+        const st = cps[0];
+        return {
+          mode: 'waiting', lastCp: null, lastTime: null, nextCp: cps[1],
+          estPoint: { lat: st.gcjLat, lon: st.gcjLon, km: 0, gain: 0, ele: st.ele, eqKm: 0 },
+          rangeCoords: null, eqPace: null, etaNext: null, etaFinish: null, elapsedMin: null
+        };
+      }
+
+      if (runner.status === 'dnf') {
+        const cp = cps[lastIdx];
+        return {
+          mode: 'dnf', lastCp: cp, lastTime, nextCp: null,
+          estPoint: { lat: cp.gcjLat, lon: cp.gcjLon, km: cp.km, gain: cp.gain, ele: cp.ele, eqKm: cp.eqKm },
+          rangeCoords: null, eqPace: null, etaNext: null, etaFinish: null,
+          elapsedMin: startDate ? (lastTime - startDate) / 60000 : null
+        };
+      }
+
+      let eqPace = 11.5;
+      if (recorded.length >= 2) {
+        const prev = recorded[recorded.length - 2];
+        const curr = recorded[recorded.length - 1];
+        const segEq = curr.cp.eqKm - prev.cp.eqKm;
+        const segMin = (curr.time - prev.time) / 60000;
+        const first = recorded[0];
+        const allEq = curr.cp.eqKm - first.cp.eqKm;
+        const allMin = (curr.time - first.time) / 60000;
+        if (segEq > 0.5 && segMin > 5 && allEq > 0.5 && allMin > 5) {
+          eqPace = (segMin / segEq) * 0.65 + (allMin / allEq) * 0.35;
+        } else if (allEq > 0.5 && allMin > 5) {
+          eqPace = allMin / allEq;
+        }
+      } else if (lastIdx > 0 && startDate) {
+        const segEq = cps[lastIdx].eqKm;
+        const segMin = (lastTime - startDate) / 60000;
+        if (segEq > 0.5 && segMin > 5) eqPace = segMin / segEq;
+      }
+
+      const lastCp = cps[lastIdx];
+      const nextCp = cps[Math.min(lastIdx + 1, cps.length - 1)];
+      const minsSinceLast = Math.max(0, (nowDate - lastTime) / 60000);
+      const estDeltaEq = minsSinceLast / eqPace;
+      const capEq = Math.min(totalEqKm, nextCp.eqKm - 0.15);
+      const estEqKm = Math.min(capEq, lastCp.eqKm + estDeltaEq);
+      const minEqKm = Math.max(lastCp.eqKm, Math.min(capEq, lastCp.eqKm + estDeltaEq * 0.85));
+      const maxEqKm = Math.min(nextCp.eqKm, lastCp.eqKm + estDeltaEq * 1.15);
+
+      return {
+        mode: 'racing', lastCp, lastTime, nextCp,
+        estPoint: interpolateTrackByEqKm(estEqKm),
+        rangeCoords: minsSinceLast >= 3 ? getTrackSegmentByEqRange(minEqKm, maxEqKm) : null,
+        eqPace,
+        etaNext: new Date(lastTime.getTime() + (nextCp.eqKm - lastCp.eqKm) * eqPace * 60000),
+        etaFinish: new Date(lastTime.getTime() + (totalEqKm - lastCp.eqKm) * eqPace * 60000),
+        elapsedMin: startDate ? (nowDate - startDate) / 60000 : null
+      };
+    }
+
+    // ---------- Zero-Dependency Web Mercator Gaode Tile Map Engine ----------
+    const TILE_SIZE = 256;
+    const tileCache = new Map();
+    const mapView = {
+      centerLat: 22.632,
+      centerLon: 114.382,
+      zoom: 12.2,
+      minZoom: 10,
+      maxZoom: 17,
+      width: 800,
+      height: 500,
+      dpr: 1,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      movedDist: 0,
+      popupCp: null
+    };
+
+    function lonToWorldX(lon, zoom) {
+      return ((lon + 180) / 360) * TILE_SIZE * Math.pow(2, zoom);
+    }
+    function latToWorldY(lat, zoom) {
+      const rad = lat * PI / 180;
+      return (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / PI) / 2 * TILE_SIZE * Math.pow(2, zoom);
+    }
+    function worldToLatLon(wx, wy, zoom) {
+      const n = TILE_SIZE * Math.pow(2, zoom);
+      const lon = wx / n * 360 - 180;
+      const latRad = Math.atan(Math.sinh(PI * (1 - 2 * wy / n)));
+      return { lat: latRad * 180 / PI, lon };
+    }
+    function latLonToScreen(lat, lon) {
+      const cx = lonToWorldX(mapView.centerLon, mapView.zoom);
+      const cy = latToWorldY(mapView.centerLat, mapView.zoom);
+      return {
+        x: lonToWorldX(lon, mapView.zoom) - cx + mapView.width / 2,
+        y: latToWorldY(lat, mapView.zoom) - cy + mapView.height / 2
+      };
+    }
+
+    function getGaodeTileUrls(layer, z, x, y) {
+      const s = ((x + y) & 3) + 1; // 1..4
+      if (layer === 'amap_sat') {
+        return [
+          `https://webst0${s}.is.autonavi.com/appmaptile?style=6&x=${x}&y=${y}&z=${z}`,
+          `https://webst0${s}.is.autonavi.com/appmaptile?style=8&x=${x}&y=${y}&z=${z}`
+        ];
+      }
+      // amap_road or amap_dark (styled with CSS filter)
+      return [`https://webrd0${s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=${x}&y=${y}&z=${z}`];
+    }
+
+    function requestTile(url) {
+      let entry = tileCache.get(url);
+      if (entry) return entry;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      entry = { img, loaded: false, failed: false };
+      tileCache.set(url, entry);
+      if (tileCache.size > 400) {
+        const firstKey = tileCache.keys().next().value;
+        tileCache.delete(firstKey);
+      }
+      img.onload = () => { entry.loaded = true; drawMap(); };
+      img.onerror = () => { entry.failed = true; };
+      img.src = url;
+      return entry;
+    }
+
+    function resizeMapCanvas() {
+      const wrap = document.getElementById('panelMap');
+      const canvas = document.getElementById('mapCanvas');
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      mapView.width = rect.width;
+      mapView.height = rect.height;
+      mapView.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * mapView.dpr);
+      canvas.height = Math.round(rect.height * mapView.dpr);
+      drawMap();
+    }
+
+    function fitCourseBounds() {
+      let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+      TRACK_GCJ.forEach(p => {
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lon < minLon) minLon = p.lon;
+        if (p.lon > maxLon) maxLon = p.lon;
+      });
+      mapView.centerLat = (minLat + maxLat) / 2;
+      mapView.centerLon = (minLon + maxLon) / 2;
+      const availW = Math.max(200, mapView.width - 150);
+      const availH = Math.max(180, mapView.height - 110);
+      for (let z = 15; z >= 10; z -= 0.1) {
+        const dx = Math.abs(lonToWorldX(maxLon, z) - lonToWorldX(minLon, z));
+        const dy = Math.abs(latToWorldY(minLat, z) - latToWorldY(maxLat, z));
+        if (dx <= availW && dy <= availH) {
+          mapView.zoom = z;
+          break;
+        }
+      }
+      hideMapPopup();
+      drawMap();
+    }
+
+    function flyToLatLon(lat, lon, targetZoom) {
+      mapView.centerLat = lat;
+      mapView.centerLon = lon;
+      mapView.zoom = Math.max(mapView.minZoom, Math.min(mapView.maxZoom, targetZoom));
+      hideMapPopup();
+      drawMap();
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawMap() {
+      const canvas = document.getElementById('mapCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = mapView.dpr;
+      const W = mapView.width;
+      const H = mapView.height;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Background
+      ctx.fillStyle = state.activeLayer === 'amap_dark' ? '#0b1220' : (document.documentElement.classList.contains('dark') ? '#0f172a' : '#e2e8f0');
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. Draw Gaode Tiles
+      const zInt = Math.max(10, Math.min(17, Math.round(mapView.zoom)));
+      const scaleFactor = Math.pow(2, mapView.zoom - zInt);
+      const tileDrawSize = TILE_SIZE * scaleFactor;
+      const cxInt = lonToWorldX(mapView.centerLon, zInt);
+      const cyInt = latToWorldY(mapView.centerLat, zInt);
+      const halfWInt = (W / 2) / scaleFactor;
+      const halfHInt = (H / 2) / scaleFactor;
+      const minTx = Math.floor((cxInt - halfWInt) / TILE_SIZE);
+      const maxTx = Math.floor((cxInt + halfWInt) / TILE_SIZE);
+      const minTy = Math.floor((cyInt - halfHInt) / TILE_SIZE);
+      const maxTy = Math.floor((cyInt + halfHInt) / TILE_SIZE);
+      const maxTiles = Math.pow(2, zInt);
+
+      ctx.save();
+      if (state.activeLayer === 'amap_dark') {
+        ctx.filter = 'invert(92%) hue-rotate(180deg) brightness(92%) contrast(92%)';
+      }
+      for (let tx = minTx; tx <= maxTx; tx++) {
+        if (tx < 0 || tx >= maxTiles) continue;
+        for (let ty = minTy; ty <= maxTy; ty++) {
+          if (ty < 0 || ty >= maxTiles) continue;
+          const sx = (tx * TILE_SIZE - cxInt) * scaleFactor + W / 2;
+          const sy = (ty * TILE_SIZE - cyInt) * scaleFactor + H / 2;
+          const urls = getGaodeTileUrls(state.activeLayer, zInt, tx, ty);
+          urls.forEach(u => {
+            const tile = requestTile(u);
+            if (tile.loaded) {
+              ctx.drawImage(tile.img, sx, sy, tileDrawSize + 0.6, tileDrawSize + 0.6);
+            }
+          });
+        }
+      }
+      ctx.restore();
+
+      // 2. Draw GPX Course Polyline (GCJ-02)
+      ctx.beginPath();
+      TRACK_GCJ.forEach((p, idx) => {
+        const pt = latLonToScreen(p.lat, p.lon);
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      // 3. Draw Runner Estimation Range Arcs (±15%)
+      const now = new Date();
+      const runnerEstimates = state.runners.map(r => ({ runner: r, est: computeRunnerEstimate(r, now) }));
+      runnerEstimates.forEach(({ runner, est }) => {
+        if (est.rangeCoords && est.rangeCoords.length >= 2) {
+          ctx.beginPath();
+          est.rangeCoords.forEach((p, i) => {
+            const s = latLonToScreen(p.lat, p.lon);
+            if (i === 0) ctx.moveTo(s.x, s.y);
+            else ctx.lineTo(s.x, s.y);
+          });
+          ctx.strokeStyle = runner.color + '66';
+          ctx.lineWidth = 11;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+      });
+
+      // 4. Draw 12 CP / WP / TP Checkpoints (GCJ-02)
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      CPS_GCJ.forEach(cp => {
+        const s = latLonToScreen(cp.gcjLat, cp.gcjLon);
+        const bg = cp.kind === 'start' ? '#10b981'
+                 : cp.kind === 'finish' ? '#f59e0b'
+                 : cp.kind === 'cp' ? '#0284c7'
+                 : cp.kind === 'tp' ? '#9333ea' : '#06b6d4';
+        const rad = (cp.kind === 'start' || cp.kind === 'finish') ? 6.5 : 5;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, rad, 0, PI * 2);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        if (state.showCpLabels) {
+          const text = `${cp.code} ${cp.name}`;
+          const tw = ctx.measureText(text).width;
+          const bw = tw + 12;
+          const bh = 20;
+          let lx = s.x + 9;
+          let ly = s.y - 10;
+          // Smart non-overlapping placement for Start/CP1/Finish cluster
+          if (cp.code === 'START') { lx = s.x - bw - 26; ly = s.y - 10; }
+          else if (cp.code === 'CP1') { lx = s.x - bw - 10; ly = s.y - 10; }
+          else if (cp.code === 'CP7') { lx = s.x - bw - 10; ly = s.y - 10; }
+          else if (cp.code === 'WP2') { lx = s.x - bw - 8; ly = s.y + 4; }
+          else if (cp.code === 'TP1') { lx = s.x - bw / 2; ly = s.y - 28; }
+          else if (cp.code === 'FINISH') { lx = s.x + 10; ly = s.y - 10; }
+
+          drawRoundRect(ctx, lx, ly, bw, bh, 10);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+          ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(text, lx + 6, ly + 14);
+        }
+      });
+
+      // 5. Draw Runner Markers (GCJ-02)
+      runnerEstimates.forEach(({ runner, est }) => {
+        const s = latLonToScreen(est.estPoint.lat, est.estPoint.lon);
+        const isSel = runner.id === state.selectedId;
+
+        // Pulse halo
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, isSel ? 18 : 14, 0, PI * 2);
+        ctx.fillStyle = runner.color + '44';
+        ctx.fill();
+
+        const label = `${runner.bib}${est.mode === 'racing' ? ' ◌' : ''}`;
+        ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        const tw = ctx.measureText(label).width;
+        const bw = tw + 14;
+        const bh = 22;
+        const bx = s.x - bw / 2;
+        const by = s.y - bh / 2;
+        drawRoundRect(ctx, bx, by, bw, bh, 11);
+        ctx.fillStyle = runner.color;
+        ctx.fill();
+        ctx.lineWidth = isSel ? 2.5 : 1.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(label, bx + 7, by + 15);
+      });
+
+      ctx.restore();
+
+      // Keep popup anchored if open
+      if (mapView.popupCp) {
+        positionMapPopup(mapView.popupCp);
+      }
+    }
+
+    function positionMapPopup(cp) {
+      const pop = document.getElementById('mapPopup');
+      const s = latLonToScreen(cp.gcjLat, cp.gcjLon);
+      pop.style.left = `${s.x}px`;
+      pop.style.top = `${s.y}px`;
+    }
+
+    function showCpPopup(cp) {
+      mapView.popupCp = cp;
+      const pop = document.getElementById('mapPopup');
+      pop.innerHTML = `
+        <div class="map-popup-head">
+          <span>${cp.code} · ${cp.name}</span>
+          <button type="button" id="closePopupBtn" style="font-size:15px;color:var(--text-muted);">×</button>
+        </div>
+        <div>累计里程：<b>${cp.km.toFixed(2)} km</b>（本段 +${cp.segKm.toFixed(2)} km）</div>
+        <div>累计爬升：<b>+${cp.gain} m</b>（本段 +${cp.segGain} m）</div>
+        <div>点位海拔：<b>${cp.ele} m</b></div>
+      `;
+      pop.classList.remove('hidden');
+      positionMapPopup(cp);
+      document.getElementById('closePopupBtn').addEventListener('click', hideMapPopup);
+    }
+
+    function hideMapPopup() {
+      mapView.popupCp = null;
+      document.getElementById('mapPopup').classList.add('hidden');
+    }
+
+    function initMapInteraction() {
+      const canvas = document.getElementById('mapCanvas');
+      const startDrag = (x, y) => {
+        mapView.dragging = true;
+        mapView.lastX = x;
+        mapView.lastY = y;
+        mapView.movedDist = 0;
+      };
+      const moveDrag = (x, y) => {
+        if (!mapView.dragging) return;
+        const dx = x - mapView.lastX;
+        const dy = y - mapView.lastY;
+        mapView.movedDist += Math.hypot(dx, dy);
+        mapView.lastX = x;
+        mapView.lastY = y;
+        const cx = lonToWorldX(mapView.centerLon, mapView.zoom) - dx;
+        const cy = latToWorldY(mapView.centerLat, mapView.zoom) - dy;
+        const next = worldToLatLon(cx, cy, mapView.zoom);
+        mapView.centerLat = Math.max(-80, Math.min(80, next.lat));
+        mapView.centerLon = next.lon;
+        drawMap();
+      };
+      const endDrag = (clientX, clientY) => {
+        if (!mapView.dragging) return;
+        mapView.dragging = false;
+        if (mapView.movedDist < 6) {
+          const rect = canvas.getBoundingClientRect();
+          const mx = clientX - rect.left;
+          const my = clientY - rect.top;
+          handleMapClick(mx, my);
+        }
+      };
+
+      canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', e => endDrag(e.clientX, e.clientY));
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.45 : -0.45;
+        const newZoom = Math.max(mapView.minZoom, Math.min(mapView.maxZoom, mapView.zoom + delta));
+        if (newZoom !== mapView.zoom) {
+          mapView.zoom = newZoom;
+          drawMap();
+        }
+      }, { passive: false });
+
+      // Touch drag
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchend', e => {
+        const t = e.changedTouches[0];
+        if (t) endDrag(t.clientX, t.clientY);
+      });
+    }
+
+    function handleMapClick(mx, my) {
+      const now = new Date();
+      // Check runner markers first
+      for (const r of state.runners) {
+        const est = computeRunnerEstimate(r, now);
+        const s = latLonToScreen(est.estPoint.lat, est.estPoint.lon);
+        if (Math.hypot(mx - s.x, my - s.y) <= 24) {
+          state.selectedId = r.id;
+          hideMapPopup();
+          renderAll();
+          return;
+        }
+      }
+      // Check CP markers
+      for (const cp of CPS_GCJ) {
+        const s = latLonToScreen(cp.gcjLat, cp.gcjLon);
+        if (Math.hypot(mx - s.x, my - s.y) <= 16) {
+          showCpPopup(cp);
+          return;
+        }
+      }
+      hideMapPopup();
+    }
+
+    // ---------- Zero-Dependency High-DPI Elevation Profile Canvas ----------
+    function drawElevationChart(hoverX = null) {
+      const canvas = document.getElementById('elevCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padL = 38, padR = 14, padT = 12, padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxKm = COURSE.totalKm;
+      const maxEle = 780;
+
+      const xOf = km => padL + (km / maxKm) * plotW;
+      const yOf = ele => padT + plotH - (ele / maxEle) * plotH;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px -apple-system, BlinkMacSystemFont, sans-serif';
+      [0, 200, 400, 600, 750].forEach(e => {
+        const y = yOf(e);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillText(`${e}m`, 4, y + 3);
+      });
+      for (let k = 0; k <= 80; k += 10) {
+        const x = xOf(k);
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+        ctx.fillText(`${k}km`, x - 10, H - 6);
+      }
+
+      // Area fill
+      ctx.beginPath();
+      TRACK_GCJ.forEach((p, i) => {
+        const x = xOf(p.km), y = yOf(p.ele);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xOf(maxKm), padT + plotH);
+      ctx.lineTo(xOf(0), padT + plotH);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, 'rgba(16, 185, 129, 0.36)');
+      grad.addColorStop(1, 'rgba(16, 185, 129, 0.03)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Stroke line
+      ctx.beginPath();
+      TRACK_GCJ.forEach((p, i) => {
+        const x = xOf(p.km), y = yOf(p.ele);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // CP dots
+      CPS_GCJ.forEach(cp => {
+        ctx.beginPath();
+        ctx.arc(xOf(cp.km), yOf(cp.ele), 3.6, 0, PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+
+      // Selected runner vertical line + dot
+      const runner = state.runners.find(r => r.id === state.selectedId);
+      const tag = document.getElementById('profileRunnerTag');
+      if (runner) {
+        const est = computeRunnerEstimate(runner, new Date());
+        const rx = xOf(est.estPoint.km);
+        const ry = yOf(est.estPoint.ele);
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = runner.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(rx, padT); ctx.lineTo(rx, padT + plotH); ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(rx, ry, 6, 0, PI * 2);
+        ctx.fillStyle = runner.color;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        tag.textContent = `${runner.bib} ${runner.name} · 约 ${est.estPoint.km.toFixed(1)} km (海拔 ${Math.round(est.estPoint.ele)}m)`;
+      } else {
+        tag.textContent = '未选择选手';
+      }
+
+      // Hover crosshair
+      const tip = document.getElementById('elevTip');
+      if (hoverX !== null && hoverX >= padL && hoverX <= W - padR) {
+        const km = ((hoverX - padL) / plotW) * maxKm;
+        let nearest = TRACK_GCJ[0], best = 1e9;
+        for (const p of TRACK_GCJ) {
+          const d = Math.abs(p.km - km);
+          if (d < best) { best = d; nearest = p; }
+        }
+        const hx = xOf(nearest.km), hy = yOf(nearest.ele);
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+
+        tip.textContent = `${nearest.km.toFixed(2)} km · 海拔 ${Math.round(nearest.ele)} m · 累计 +${Math.round(nearest.gain)} m`;
+        tip.style.left = `${Math.max(85, Math.min(W - 85, hx))}px`;
+        tip.style.top = `${Math.max(30, hy)}px`;
+        tip.classList.remove('hidden');
+      } else {
+        tip.classList.add('hidden');
+      }
+      ctx.restore();
+    }
+
+    function initElevationHover() {
+      const canvas = document.getElementById('elevCanvas');
+      canvas.addEventListener('mousemove', e => {
+        const rect = canvas.getBoundingClientRect();
+        drawElevationChart(e.clientX - rect.left);
+      });
+      canvas.addEventListener('mouseleave', () => drawElevationChart(null));
+    }
+
+    // ---------- Runner List UI ----------
+    function statusMeta(mode) {
+      if (mode === 'racing') return { text: '正在比赛', cls: 'st-racing' };
+      if (mode === 'finished') return { text: '已完赛', cls: 'st-finished' };
+      if (mode === 'dnf') return { text: '退赛/关门', cls: 'st-dnf' };
+      return { text: '待同步打卡', cls: 'st-waiting' };
+    }
+
+    function renderRunnerList() {
+      const container = document.getElementById('runnerList');
+      document.getElementById('runnerCountBadge').textContent = `${state.runners.length}/100`;
+      const now = new Date();
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.runners.filter(r => {
+        const est = computeRunnerEstimate(r, now);
+        if (state.statusFilter !== 'all' && est.mode !== state.statusFilter) return false;
+        if (q && !r.bib.toLowerCase().includes(q) && !(r.name || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center;padding:36px 12px;font-size:12px;color:var(--text-muted);">暂无符合条件的朋友，点右上角「添加朋友」加入参赛号</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const est = computeRunnerEstimate(r, now);
+        const sm = statusMeta(est.mode);
+        const isSel = r.id === state.selectedId;
+        const pct = Math.min(100, Math.round((est.estPoint.km / COURSE.totalKm) * 100));
+
+        return `
+          <div data-select-id="${r.id}" class="runner-card ${isSel ? 'selected' : ''}">
+            <div class="rc-top">
+              <div class="rc-id">
+                <span class="bib-tag tabular" style="background:${r.color};">${r.bib}</span>
+                <span class="rc-name">${r.name || r.bib}</span>
+              </div>
+              <span class="st-badge ${sm.cls}">${sm.text}</span>
+            </div>
+
+            <div class="rc-prog">
+              <div class="rc-prog-meta tabular">
+                <span>${est.mode === 'waiting' ? '尚未录入过点时间' : `已推演至 ${est.estPoint.km.toFixed(1)} km / ${COURSE.totalKm} km`}</span>
+                <span style="font-weight:700;color:var(--accent);">${pct}%</span>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${r.color};"></div></div>
+            </div>
+
+            <div class="rc-grid tabular">
+              <div>
+                <div class="rc-lbl">最新确认 CP</div>
+                <div class="rc-val">${est.lastCp ? `${est.lastCp.code} ${est.lastCp.name}` : '未过点'}</div>
+                <div class="rc-sub">${est.lastTime ? formatTimeHM(est.lastTime) + ' 打卡' : '等待同步'}</div>
+              </div>
+              <div>
+                <div class="rc-lbl">${est.mode === 'finished' ? '完赛总耗时' : '预计下一站 / 完赛'}</div>
+                <div class="rc-val">${est.mode === 'finished' ? formatDuration(est.elapsedMin) : (est.nextCp && est.etaNext ? `${est.nextCp.code} ≈ ${formatTimeHM(est.etaNext)}` : '--')}</div>
+                <div class="rc-sub">${est.etaFinish && est.mode === 'racing' ? `预计完赛 ${formatTimeHM(est.etaFinish)}` : (est.eqPace ? `等效配速 ${est.eqPace.toFixed(1)}'/km` : '—')}</div>
+              </div>
+            </div>
+
+            <div class="rc-btns">
+              <button data-action="splits" data-id="${r.id}" type="button" class="btn btn-soft btn-grow">录入/查看打卡</button>
+              <button data-action="focus" data-id="${r.id}" type="button" class="btn">定位</button>
+              <button data-action="edit" data-id="${r.id}" type="button" class="btn">编辑</button>
+              ${state.runners.length > 1 ? `<button data-action="delete" data-id="${r.id}" type="button" class="btn btn-danger-soft">删除</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderRunnerList();
+      drawMap();
+      drawElevationChart();
+      document.getElementById('clearDemoBtn').classList.toggle('hidden', !state.isDemoMode);
+    }
+
+    // ---------- Modals ----------
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function setColorPicker(color) {
+      selectedColor = color;
+      document.querySelectorAll('.color-dot').forEach(b => b.classList.toggle('active', b.dataset.color === color));
+    }
+
+    function openAddRunnerModal(runner = null) {
+      document.getElementById('runnerModalTitle').textContent = runner ? `编辑 ${runner.bib}` : '添加关注朋友';
+      document.getElementById('editRunnerId').value = runner ? runner.id : '';
+      document.getElementById('inputBib').value = runner ? runner.bib : '';
+      document.getElementById('inputName').value = runner ? runner.name : '';
+      document.getElementById('inputStatus').value = runner ? runner.status : 'waiting';
+      document.getElementById('inputStartTime').value = runner ? (runner.startTime || '2026-12-26T06:00') : '2026-12-26T06:00';
+      setColorPicker(runner ? runner.color : '#0ea5e9');
+      openModal('runnerModal');
+    }
+
+    function openSplitsModal(runnerId) {
+      const r = state.runners.find(x => x.id === runnerId);
+      if (!r) return;
+      editingSplitsRunnerId = runnerId;
+      document.getElementById('splitsModalTitle').textContent = `${r.bib} ${r.name} · CP 打卡时间录入`;
+      document.getElementById('splitsFormBody').innerHTML = CPS_GCJ.map(cp => `
+        <div class="split-row">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;">${cp.code} · ${cp.name}</div>
+            <div class="tabular" style="font-size:10px;color:var(--text-muted);">${cp.km.toFixed(2)} km · 累计 +${cp.gain}m · 海拔 ${cp.ele}m</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <input data-cp-id="${cp.id}" class="input cp-time-input tabular" type="datetime-local" value="${r.splits[cp.id] || ''}" style="width:168px;padding:5px 7px;font-size:11px;" />
+            <button data-fill-now="${cp.id}" type="button" class="btn" style="padding:5px 8px;font-size:11px;">此刻</button>
+          </div>
+        </div>
+      `).join('');
+      openModal('splitsModal');
+    }
+
+    function openShareModal() {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({ runners: state.runners, proxyUrl: state.proxyUrl }))));
+      document.getElementById('shareUrlInput').value = `${location.href.split('#')[0]}#share=${encoded}`;
+
+      const now = new Date();
+      const lines = [`🏔️ 2026 深圳100（100KM改线）实时战报 ${formatTimeHM(now)}`];
+      state.runners.forEach(r => {
+        const est = computeRunnerEstimate(r, now);
+        if (est.mode === 'waiting') lines.push(`• ${r.bib} ${r.name}：待同步打卡`);
+        else if (est.mode === 'finished') lines.push(`• ${r.bib} ${r.name}：🎉 已完赛！总耗时 ${formatDuration(est.elapsedMin)}`);
+        else lines.push(`• ${r.bib} ${r.name}：已过 ${est.lastCp.code} ${est.lastCp.name}（${formatTimeHM(est.lastTime)}），当前推演约 ${est.estPoint.km.toFixed(1)}km，预计 ${formatTimeHM(est.etaNext)} 到 ${est.nextCp.code}`);
+      });
+      lines.push(`官方查成绩：${COURSE.officialUrl}`);
+      document.getElementById('wechatReportText').value = lines.join('\n');
+      openModal('shareModal');
+    }
+
+    // ---------- Optional Proxy Sync (No Fake Online State) ----------
+    async function syncFromProxy(manual = false) {
+      if (!state.proxyUrl) {
+        updateSyncStatusUI('idle', '未接代理 · 手动模式');
+        if (manual) showToast('尚未配置代理地址，当前为手动录入模式');
+        return;
+      }
+      const msgEl = document.getElementById('proxyTestMsg');
+      updateSyncStatusUI('idle', '正在请求代理...');
+      try {
+        const bibs = state.runners.map(r => r.bib).join(',');
+        const sep = state.proxyUrl.includes('?') ? '&' : '?';
+        const base = state.proxyUrl.replace(/\/$/, '');
+        const url = base.includes('/api/runners') ? `${base}${sep}bibs=${encodeURIComponent(bibs)}` : `${base}/api/runners?bibs=${encodeURIComponent(bibs)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        if (Array.isArray(data.runners)) {
+          data.runners.forEach(remote => {
+            const local = state.runners.find(r => r.bib.toUpperCase() === String(remote.bib).toUpperCase());
+            if (local) {
+              if (remote.name) local.name = remote.name;
+              if (remote.status) local.status = remote.status;
+              if (remote.splits) local.splits = { ...local.splits, ...remote.splits };
+            }
+          });
+          saveState();
+          renderAll();
+          updateSyncStatusUI('ok', `代理已同步 ${formatTimeHM(new Date())}`);
+          if (manual) {
+            msgEl.style.background = 'rgba(16,185,129,0.16)';
+            msgEl.style.color = 'var(--accent)';
+            msgEl.textContent = '同步成功！已拉取最新打卡记录。';
+            msgEl.classList.remove('hidden');
+            showToast('代理同步成功');
+          }
+        }
+      } catch (err) {
+        updateSyncStatusUI('err', '代理连接失败');
+        if (manual) {
+          msgEl.style.background = 'rgba(244,63,94,0.16)';
+          msgEl.style.color = 'var(--rose)';
+          msgEl.textContent = `连接失败（${err.message}）。请检查云函数/Worker 是否已部署并开启 CORS，或继续使用手动录入打卡。`;
+          msgEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function setupAutoSync() {
+      if (syncIntervalId) clearInterval(syncIntervalId);
+      if (!state.proxyUrl) {
+        updateSyncStatusUI('idle', '未接代理 · 手动模式');
+        return;
+      }
+      if (state.autoSync) {
+        updateSyncStatusUI('idle', '已配置代理 · 待同步');
+        syncIntervalId = setInterval(() => syncFromProxy(false), 60000);
+      } else {
+        updateSyncStatusUI('idle', '已配置代理 · 手动触发');
+      }
+    }
+
+    // ---------- Demo Mode ----------
+    function loadDemoSimulation() {
+      const now = new Date();
+      const mAgo = mins => toLocalDatetimeValue(new Date(now.getTime() - mins * 60000));
+      const a27 = state.runners.find(r => r.bib === 'A0027') || state.runners[0];
+      a27.status = 'racing';
+      a27.startTime = mAgo(410);
+      a27.splits = { cp_0: mAgo(410), cp_1: mAgo(305), cp_2: mAgo(220), cp_3: mAgo(155), cp_4: mAgo(42) };
+      state.isDemoMode = true;
+      state.selectedId = a27.id;
+      saveState();
+      renderAll();
+      const est = computeRunnerEstimate(a27, now);
+      flyToLatLon(est.estPoint.lat, est.estPoint.lon, 13.4);
+      showToast('已加载演示数据（可随时清除）');
+      speak(`${a27.bib} 已通过小瘾翠未央，正在向光背爬升。`);
+    }
+
+    function clearDemoSimulation() {
+      state.runners.forEach(r => {
+        if (r.bib === 'A0027') { r.status = 'waiting'; r.splits = {}; r.startTime = '2026-12-26T06:00'; }
+      });
+      state.isDemoMode = false;
+      saveState();
+      renderAll();
+      fitCourseBounds();
+      showToast('已清除演示数据');
+    }
+
+    // ---------- Responsive Tabs ----------
+    function applyMobileTab() {
+      if (window.innerWidth >= 1024) {
+        document.getElementById('panelList').classList.remove('hidden');
+        document.getElementById('panelMapWrap').classList.remove('hidden');
+        document.getElementById('panelMap').classList.remove('hidden');
+        document.getElementById('panelProfile').classList.remove('hidden');
+        setTimeout(() => { resizeMapCanvas(); drawElevationChart(); }, 60);
+        return;
+      }
+      const t = state.mobileTab;
+      document.getElementById('panelList').classList.toggle('hidden', t !== 'list');
+      document.getElementById('panelMapWrap').classList.toggle('hidden', t === 'list');
+      document.getElementById('panelMap').classList.toggle('hidden', t !== 'map');
+      document.getElementById('panelProfile').classList.toggle('hidden', t !== 'profile');
+      document.querySelectorAll('.mob-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      if (t === 'map') setTimeout(resizeMapCanvas, 60);
+      if (t === 'profile') setTimeout(() => drawElevationChart(), 60);
+    }
+
+    // ---------- Event Bindings ----------
+    function bindEvents() {
+      document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.getElementById('themeSvg').innerHTML = isDark
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        drawMap();
+      });
+
+      document.getElementById('voiceToggleBtn').addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        document.getElementById('voiceLabel').textContent = state.voiceEnabled ? '语音开' : '语音关';
+        document.getElementById('voiceSvg').innerHTML = state.voiceEnabled
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+        showToast(state.voiceEnabled ? '已开启过点语音播报' : '已关闭语音播报');
+        if (state.voiceEnabled) speak('深圳一百亲友追踪，语音播报已开启');
+      });
+
+      document.getElementById('addRunnerBtn').addEventListener('click', () => openAddRunnerModal(null));
+      document.querySelectorAll('.color-dot').forEach(b => b.addEventListener('click', () => setColorPicker(b.dataset.color)));
+
+      document.getElementById('runnerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('editRunnerId').value;
+        const bib = document.getElementById('inputBib').value.trim().toUpperCase();
+        const name = document.getElementById('inputName').value.trim() || `朋友 ${bib}`;
+        const status = document.getElementById('inputStatus').value;
+        const startTime = document.getElementById('inputStartTime').value;
+        if (!bib) return;
+        if (editId) {
+          const r = state.runners.find(x => x.id === editId);
+          if (r) { r.bib = bib; r.name = name; r.status = status; r.startTime = startTime; r.color = selectedColor; }
+          showToast(`已更新 ${bib}`);
+        } else {
+          const newId = 'r_' + Date.now();
+          state.runners.push({ id: newId, bib, name, status, startTime, color: selectedColor, splits: {} });
+          state.selectedId = newId;
+          showToast(`已添加关注：${bib}`);
+        }
+        saveState(); renderAll(); closeModal('runnerModal');
+      });
+
+      document.getElementById('runnerList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (btn) {
+          e.stopPropagation();
+          const { action, id } = btn.dataset;
+          const r = state.runners.find(x => x.id === id);
+          if (!r) return;
+          if (action === 'splits') openSplitsModal(id);
+          else if (action === 'focus') {
+            state.selectedId = id;
+            const est = computeRunnerEstimate(r, new Date());
+            if (window.innerWidth < 1024) { state.mobileTab = 'map'; applyMobileTab(); }
+            flyToLatLon(est.estPoint.lat, est.estPoint.lon, 14);
+            renderAll();
+          } else if (action === 'edit') openAddRunnerModal(r);
+          else if (action === 'delete') {
+            state.runners = state.runners.filter(x => x.id !== id);
+            if (state.selectedId === id) state.selectedId = state.runners[0]?.id || null;
+            saveState(); renderAll(); showToast(`已移除 ${r.bib}`);
+          }
+          return;
+        }
+        const card = e.target.closest('[data-select-id]');
+        if (card) { state.selectedId = card.dataset.selectId; renderAll(); }
+      });
+
+      document.getElementById('splitsFormBody').addEventListener('click', e => {
+        const b = e.target.closest('[data-fill-now]');
+        if (b) {
+          const inp = document.querySelector(`.cp-time-input[data-cp-id="${b.dataset.fillNow}"]`);
+          if (inp) inp.value = toLocalDatetimeValue(new Date());
+        }
+      });
+      document.getElementById('clearSplitsBtn').addEventListener('click', () => {
+        document.querySelectorAll('.cp-time-input').forEach(i => i.value = '');
+      });
+      document.getElementById('saveSplitsBtn').addEventListener('click', () => {
+        const r = state.runners.find(x => x.id === editingSplitsRunnerId);
+        if (!r) return;
+        const nextSplits = {};
+        let count = 0, lastCpName = '';
+        document.querySelectorAll('.cp-time-input').forEach(inp => {
+          if (inp.value) {
+            nextSplits[inp.dataset.cpId] = inp.value;
+            count++;
+            const cp = CPS_GCJ.find(c => c.id === inp.dataset.cpId);
+            if (cp) lastCpName = `${cp.code} ${cp.name}`;
+          }
+        });
+        r.splits = nextSplits;
+        if (count > 0 && r.status === 'waiting') r.status = 'racing';
+        if (nextSplits['cp_11']) r.status = 'finished';
+        state.isDemoMode = false;
+        saveState(); renderAll(); closeModal('splitsModal');
+        showToast(`已保存 ${r.bib} 打卡并更新推演`);
+        if (lastCpName) speak(`${r.bib} ${r.name} 已更新打卡，最新通过 ${lastCpName}`);
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => { state.searchQuery = e.target.value; renderRunnerList(); });
+      document.querySelectorAll('.filter-pill').forEach(b => b.addEventListener('click', () => {
+        state.statusFilter = b.dataset.status;
+        document.querySelectorAll('.filter-pill').forEach(x => x.classList.toggle('active', x === b));
+        renderRunnerList();
+      }));
+
+      // Map controls
+      document.getElementById('zoomInBtn').addEventListener('click', () => { mapView.zoom = Math.min(mapView.maxZoom, mapView.zoom + 0.7); drawMap(); });
+      document.getElementById('zoomOutBtn').addEventListener('click', () => { mapView.zoom = Math.max(mapView.minZoom, mapView.zoom - 0.7); drawMap(); });
+      document.getElementById('fitCourseBtn').addEventListener('click', fitCourseBounds);
+      document.getElementById('toggleCpLabelsBtn').addEventListener('click', e => {
+        state.showCpLabels = !state.showCpLabels;
+        e.currentTarget.classList.toggle('active', state.showCpLabels);
+        drawMap();
+      });
+      document.querySelectorAll('.layer-btn').forEach(b => b.addEventListener('click', () => {
+        state.activeLayer = b.dataset.layer;
+        document.querySelectorAll('.layer-btn').forEach(x => x.classList.toggle('active', x === b));
+        drawMap();
+      }));
+
+      // Share & JSON
+      document.getElementById('shareBtn').addEventListener('click', openShareModal);
+      document.getElementById('copyShareUrlBtn').addEventListener('click', () => copyText(document.getElementById('shareUrlInput').value));
+      document.getElementById('copyReportBtn').addEventListener('click', () => copyText(document.getElementById('wechatReportText').value));
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ runners: state.runners, proxyUrl: state.proxyUrl }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'shenzhen100_friends.json';
+        a.click();
+      });
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const obj = JSON.parse(rd.result);
+            if (Array.isArray(obj.runners) && obj.runners.length > 0) {
+              state.runners = obj.runners;
+              if (obj.proxyUrl !== undefined) state.proxyUrl = obj.proxyUrl;
+              state.selectedId = state.runners[0].id;
+              saveState(); setupAutoSync(); renderAll(); closeModal('shareModal');
+              showToast(`已导入 ${state.runners.length} 位关注朋友`);
+            }
+          } catch (err) { showToast('JSON 格式无效'); }
+        };
+        rd.readAsText(f);
+      });
+
+      document.getElementById('importSharedBtn').addEventListener('click', () => {
+        state.isSharedMode = false;
+        saveState();
+        history.replaceState(null, '', location.pathname + location.search);
+        document.getElementById('sharedBanner').classList.add('hidden');
+        showToast('已保存到我的关注');
+      });
+      document.getElementById('exitSharedBtn').addEventListener('click', () => {
+        history.replaceState(null, '', location.pathname + location.search);
+        state.isSharedMode = false;
+        document.getElementById('sharedBanner').classList.add('hidden');
+        loadState(); setupAutoSync(); renderAll();
+      });
+
+      // Proxy
+      document.getElementById('proxyBtn').addEventListener('click', () => {
+        document.getElementById('proxyUrlInput').value = state.proxyUrl;
+        document.getElementById('autoSyncCheckbox').checked = state.autoSync;
+        document.getElementById('proxyTestMsg').classList.add('hidden');
+        openModal('proxyModal');
+      });
+      document.getElementById('saveProxyBtn').addEventListener('click', () => {
+        state.proxyUrl = document.getElementById('proxyUrlInput').value.trim();
+        state.autoSync = document.getElementById('autoSyncCheckbox').checked;
+        saveState(); setupAutoSync(); closeModal('proxyModal');
+        showToast(state.proxyUrl ? '代理配置已保存' : '已切换为手动模式');
+      });
+      document.getElementById('syncNowBtn').addEventListener('click', () => {
+        state.proxyUrl = document.getElementById('proxyUrlInput').value.trim();
+        syncFromProxy(true);
+      });
+
+      document.getElementById('loadDemoBtn').addEventListener('click', loadDemoSimulation);
+      document.getElementById('clearDemoBtn').addEventListener('click', clearDemoSimulation);
+      document.querySelectorAll('.mob-tab').forEach(b => b.addEventListener('click', () => { state.mobileTab = b.dataset.tab; applyMobileTab(); }));
+      window.addEventListener('resize', () => { applyMobileTab(); resizeMapCanvas(); drawElevationChart(); });
+    }
+
+    // ---------- Boot ----------
+    function startClock() {
+      const tick = () => {
+        const n = new Date();
+        document.getElementById('liveClock').textContent = `${pad2(n.getHours())}:${pad2(n.getMinutes())}:${pad2(n.getSeconds())}`;
+      };
+      tick();
+      setInterval(tick, 1000);
+      setInterval(() => { renderRunnerList(); drawMap(); drawElevationChart(); }, 15000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      initMapInteraction();
+      initElevationHover();
+      applyMobileTab();
+      resizeMapCanvas();
+      fitCourseBounds();
+      setupAutoSync();
+      renderAll();
+      startClock();
+    });
+  </script>
+</body>
+</html>
