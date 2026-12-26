@@ -58,43 +58,69 @@ async function postJson(url, body) {
   return json.data;
 }
 
+const boardCache = new Map();
 async function getBoardEntries(rankId) {
-  // The 100km boards have under 200 entries today; this is one request.
-  const data = await postJson(`${API}/rank`, { rankId, pageNo: 1, pageSize: 200 });
+  const key = String(rankId);
+  if (boardCache.has(key)) return boardCache.get(key);
+  const data = await postJson(`${API}/rank`, { rankId: key, pageNo: 1, pageSize: 200 });
   let entries = data.eventResultRankList || [];
   if ((data.pageCount || 1) > 1) {
-    // Defensive fallback if a board later grows past the single-page size.
     for (let pageNo = 2; pageNo <= Math.min(data.pageCount, 10); pageNo += 1) {
-      const next = await postJson(`${API}/rank`, { rankId, pageNo, pageSize: 200 });
+      const next = await postJson(`${API}/rank`, { rankId: key, pageNo, pageSize: 200 });
       entries = entries.concat(next.eventResultRankList || []);
     }
   }
+  boardCache.set(key, entries);
   return entries;
 }
 
-function splitsFromDetail(detail) {
-  const splits = {};
-  for (const cp of detail.cps || []) {
-    const id = cpIdFor(cp.segCpName);
-    if (!id || !cp.cpStopTime) continue;
-    // Same local-time format as the dashboard's manual datetime inputs.
-    splits[id] = String(cp.cpStopTime).replace(' ', 'T').slice(0, 16);
+async function findBySelfQuery(cmptId, keyword, bib) {
+  const data = await postJson(`${API}/self-query`, { cmptId: String(cmptId), keyword });
+  const groups = Array.isArray(data) ? data : [];
+  let fallback = null;
+  for (const grp of groups) {
+    const is100k = /100/.test(String(grp.rankName || ''));
+    for (const item of grp.scoreList || []) {
+      if (String(item.markNo || '').toUpperCase() === bib && item.token) {
+        if (is100k) return item;
+        if (!fallback) fallback = item;
+      }
+    }
   }
-  return splits;
+  return fallback;
 }
 
-function runnerFromDetail(detail, bib) {
-  const splits = splitsFromDetail(detail);
+function splitsAndExtraFromDetail(detail) {
+  const splits = {};
+  const extraCps = [];
+  for (const cp of detail.cps || []) {
+    const id = cpIdFor(cp.segCpName);
+    const normTime = cp.cpStopTime ? String(cp.cpStopTime).replace(' ', 'T').slice(0, 16) : '';
+    if (id) {
+      if (normTime) splits[id] = normTime;
+    } else if (cp.segCpName) {
+      extraCps.push({
+        name: String(cp.segCpName).trim(),
+        distanceKm: cp.cpDistance != null ? Number(cp.cpDistance) : null,
+        passTime: normTime || null
+      });
+    }
+  }
+  return { splits, extraCps };
+}
+
+function runnerFromDetail(detail, bib, fallbackName) {
+  const { splits, extraCps } = splitsAndExtraFromDetail(detail);
   const state = String(detail.state || '');
   const finish = (detail.cps || []).find(c => cpIdFor(c.segCpName) === 'cp_11');
   let status = 'racing';
   if (/退赛|关门|\bDNF\b|\bDNS\b/i.test(state)) status = 'dnf';
   else if (finish?.cpStopTime) status = 'finished';
-  else if (!splits.cp_0 && Object.keys(splits).length === 0) status = 'waiting';
+  else if (!splits.cp_0 && Object.keys(splits).length === 0 && !extraCps.some(c => c.passTime)) status = 'waiting';
 
   return {
     bib,
-    name: detail.name || `朋友 ${bib}`,
+    name: detail.name || fallbackName || `朋友 ${bib}`,
     status,
     splits,
     official: {
@@ -102,13 +128,15 @@ function runnerFromDetail(detail, bib) {
       rankName: detail.rankName || '',
       rank: detail.rank ?? null,
       rankScore: detail.rankScore || '',
-      distanceKm: (detail.cps || []).filter(c => c.cpStopTime).at(-1)?.cpDistance ?? null
+      distanceKm: (detail.cps || []).filter(c => c.cpStopTime).at(-1)?.cpDistance ?? null,
+      extraCps
     }
   };
 }
 
 async function main() {
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
+  const cmptId = String(config.cmptId || '34289');
   let previous = { runners: [] };
   try { previous = JSON.parse(await fs.readFile(OUTPUT_PATH, 'utf8')); } catch {}
   const prevByBib = new Map((previous.runners || []).map(r => [String(r.bib).toUpperCase(), r]));
@@ -128,20 +156,31 @@ async function main() {
       }
     }
 
+    // Fallback: query official /self-query by full name for runners outside top 200
+    if (!hit && target.name) {
+      try {
+        hit = await findBySelfQuery(cmptId, String(target.name).trim(), bib);
+        if (hit) console.log(`${bib}: found via self-query (${target.name})`);
+      } catch (err) {
+        console.error(`self-query ${bib} (${target.name}): ${err.message}`);
+      }
+    }
+
     if (!hit && prevByBib.has(bib)) {
-      console.error(`${bib}: not in top board right now; preserving previous data`);
+      console.error(`${bib}: not found in boards or self-query; preserving previous data`);
       out.push(prevByBib.get(bib));
       continue;
     }
     if (!hit) {
-      console.error(`${bib}: no board entry found`);
-      out.push({ bib, name: `朋友 ${bib}`, status: 'waiting', splits: {} });
+      console.error(`${bib}: no board or self-query entry found`);
+      out.push({ bib, name: target.name || `朋友 ${bib}`, status: 'waiting', splits: {} });
       continue;
     }
 
     const detail = await postJson(`${API}/detail`, { token: hit.token });
-    out.push(runnerFromDetail(detail, bib));
-    console.log(`${bib}: ${detail.name} → ${detail.state}; splits=${Object.keys(splitsFromDetail(detail)).join(',')}`);
+    const runner = runnerFromDetail(detail, bib, target.name);
+    out.push(runner);
+    console.log(`${bib}: ${runner.name} → ${detail.state}; splits=${Object.keys(runner.splits).join(',')}`);
   }
 
   const next = { source: 'Geexek public live ranking API', runners: out };

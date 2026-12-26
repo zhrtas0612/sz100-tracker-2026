@@ -12,9 +12,85 @@
       "official": {
         "state": "白沙湾公园",
         "rankName": "100公里组女子榜",
-        "rank": 119,
+        "rank": 118,
         "rankScore": "02:37:46",
-        "distanceKm": 13.2
+        "distanceKm": 13.2,
+        "extraCps": [
+          {
+            "name": "谭仙庙",
+            "distanceKm": 67,
+            "passTime": null
+          }
+        ]
+      }
+    },
+    {
+      "bib": "A0197",
+      "name": "卓玛才让",
+      "status": "racing",
+      "splits": {
+        "cp_0": "2026-12-26T06:00",
+        "cp_1": "2026-12-26T08:14"
+      },
+      "official": {
+        "state": "白沙湾公园",
+        "rankName": "100公里组女子榜",
+        "rank": 70,
+        "rankScore": "02:14:34",
+        "distanceKm": 13.2,
+        "extraCps": [
+          {
+            "name": "谭仙庙",
+            "distanceKm": 67,
+            "passTime": null
+          }
+        ]
+      }
+    },
+    {
+      "bib": "A0131",
+      "name": "李戈",
+      "status": "racing",
+      "splits": {
+        "cp_0": "2026-12-26T06:00",
+        "cp_1": "2026-12-26T08:35"
+      },
+      "official": {
+        "state": "白沙湾公园",
+        "rankName": "100公里组总榜",
+        "rank": 525,
+        "rankScore": "02:35:27",
+        "distanceKm": 13.2,
+        "extraCps": [
+          {
+            "name": "谭仙庙",
+            "distanceKm": 67,
+            "passTime": null
+          }
+        ]
+      }
+    },
+    {
+      "bib": "A0139",
+      "name": "杜嘉杰",
+      "status": "racing",
+      "splits": {
+        "cp_0": "2026-12-26T06:00",
+        "cp_1": "2026-12-26T08:27"
+      },
+      "official": {
+        "state": "白沙湾公园",
+        "rankName": "100公里组总榜",
+        "rank": 434,
+        "rankScore": "02:27:03",
+        "distanceKm": 13.2,
+        "extraCps": [
+          {
+            "name": "谭仙庙",
+            "distanceKm": 67,
+            "passTime": null
+          }
+        ]
       }
     }
   ]
