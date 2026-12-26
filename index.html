@@ -1997,17 +1997,103 @@
         }
       }, { passive: false });
 
-      // Touch drag
+      // Touch drag + two-finger pinch-to-zoom (anchored at midpoint, zero jump on transitions)
+      const screenToLatLon = (mx, my) => {
+        const cx = lonToWorldX(mapView.centerLon, mapView.zoom);
+        const cy = latToWorldY(mapView.centerLat, mapView.zoom);
+        const wx = cx + (mx - mapView.width / 2);
+        const wy = cy + (my - mapView.height / 2);
+        return worldToLatLon(wx, wy, mapView.zoom);
+      };
+      const getPinchMetrics = (t0, t1) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (t0.clientX + t1.clientX) / 2 - rect.left;
+        const my = (t0.clientY + t1.clientY) / 2 - rect.top;
+        const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+        return { mx, my, dist };
+      };
+      let pinch = null;
+      let hadMultiTouch = false;
+      const beginPinch = (t0, t1) => {
+        const { mx, my, dist } = getPinchMetrics(t0, t1);
+        const anchor = screenToLatLon(mx, my);
+        pinch = {
+          startDist: Math.max(10, dist),
+          startZoom: mapView.zoom,
+          anchorLat: anchor.lat,
+          anchorLon: anchor.lon
+        };
+      };
+
       canvas.addEventListener('touchstart', e => {
-        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
+        e.preventDefault();
+        if (e.touches.length >= 2) {
+          hadMultiTouch = true;
+          mapView.dragging = false;
+          beginPinch(e.touches[0], e.touches[1]);
+        } else if (e.touches.length === 1) {
+          pinch = null;
+          hadMultiTouch = false;
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
       canvas.addEventListener('touchmove', e => {
-        if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
+        e.preventDefault();
+        if (e.touches.length >= 2) {
+          hadMultiTouch = true;
+          mapView.dragging = false;
+          if (!pinch) {
+            beginPinch(e.touches[0], e.touches[1]);
+            return;
+          }
+          const { mx, my, dist } = getPinchMetrics(e.touches[0], e.touches[1]);
+          if (dist < 8) return;
+          const nextZoom = Math.max(
+            mapView.minZoom,
+            Math.min(mapView.maxZoom, pinch.startZoom + Math.log2(dist / pinch.startDist))
+          );
+          const anchorWx = lonToWorldX(pinch.anchorLon, nextZoom);
+          const anchorWy = latToWorldY(pinch.anchorLat, nextZoom);
+          const nextCx = anchorWx - (mx - mapView.width / 2);
+          const nextCy = anchorWy - (my - mapView.height / 2);
+          const nextCenter = worldToLatLon(nextCx, nextCy, nextZoom);
+          mapView.zoom = nextZoom;
+          mapView.centerLat = Math.max(-80, Math.min(80, nextCenter.lat));
+          mapView.centerLon = nextCenter.lon;
+          drawMap();
+        } else if (e.touches.length === 1 && !pinch) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
       canvas.addEventListener('touchend', e => {
+        e.preventDefault();
+        if (e.touches.length >= 2) {
+          beginPinch(e.touches[0], e.touches[1]);
+          return;
+        }
+        if (e.touches.length === 1) {
+          pinch = null;
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+          if (hadMultiTouch) mapView.movedDist = 999;
+          return;
+        }
+        pinch = null;
+        if (hadMultiTouch) {
+          mapView.dragging = false;
+          hadMultiTouch = false;
+          return;
+        }
         const t = e.changedTouches[0];
         if (t) endDrag(t.clientX, t.clientY);
-      });
+      }, { passive: false });
+
+      canvas.addEventListener('touchcancel', () => {
+        pinch = null;
+        mapView.dragging = false;
+        hadMultiTouch = false;
+      }, { passive: false });
     }
 
     function handleMapClick(mx, my) {
