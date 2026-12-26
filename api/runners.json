@@ -10,14 +10,16 @@
         "cp_0": "2026-12-26T06:00",
         "cp_1": "2026-12-26T08:38",
         "cp_3": "2026-12-26T13:23",
-        "cp_4": "2026-12-26T16:03"
+        "cp_4": "2026-12-26T16:03",
+        "cp_5": "2026-12-26T18:00",
+        "cp_6": "2026-12-26T19:46"
       },
       "official": {
-        "state": "小瘾·翠未央",
+        "state": "马峦山西北门（换装点）",
         "rankName": "100公里组女子榜",
-        "rank": 116,
-        "rankScore": "10:02:51",
-        "distanceKm": 38.9,
+        "rank": 114,
+        "rankScore": "13:46:34",
+        "distanceKm": 52.3,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -37,14 +39,15 @@
         "cp_1": "2026-12-26T08:14",
         "cp_3": "2026-12-26T12:21",
         "cp_4": "2026-12-26T14:47",
-        "cp_5": "2026-12-26T16:35"
+        "cp_5": "2026-12-26T16:35",
+        "cp_6": "2026-12-26T18:19"
       },
       "official": {
-        "state": "光背",
+        "state": "马峦山西北门（换装点）",
         "rankName": "100公里组女子榜",
-        "rank": 91,
-        "rankScore": "10:35:30",
-        "distanceKm": 46.1,
+        "rank": 95,
+        "rankScore": "12:19:31",
+        "distanceKm": 52.3,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -64,14 +67,15 @@
         "cp_1": "2026-12-26T08:35",
         "cp_3": "2026-12-26T12:21",
         "cp_4": "2026-12-26T14:42",
-        "cp_5": "2026-12-26T16:42"
+        "cp_5": "2026-12-26T16:42",
+        "cp_6": "2026-12-26T18:10"
       },
       "official": {
-        "state": "光背",
+        "state": "马峦山西北门（换装点）",
         "rankName": "100公里组男子榜",
-        "rank": 319,
-        "rankScore": "10:42:23",
-        "distanceKm": 46.1,
+        "rank": 311,
+        "rankScore": "12:09:51",
+        "distanceKm": 52.3,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -92,14 +96,15 @@
         "cp_3": "2026-12-26T12:17",
         "cp_4": "2026-12-26T14:27",
         "cp_5": "2026-12-26T15:59",
-        "cp_6": "2026-12-26T17:11"
+        "cp_6": "2026-12-26T17:11",
+        "cp_7": "2026-12-26T20:15"
       },
       "official": {
-        "state": "马峦山西北门（换装点）",
+        "state": "深蓄能停车场",
         "rankName": "100公里组男子榜",
-        "rank": 228,
-        "rankScore": "11:10:46",
-        "distanceKm": 52.3,
+        "rank": 230,
+        "rankScore": "14:15:10",
+        "distanceKm": 60.8,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -119,14 +124,15 @@
         "cp_1": "2026-12-26T08:26",
         "cp_3": "2026-12-26T12:38",
         "cp_4": "2026-12-26T15:05",
-        "cp_5": "2026-12-26T16:52"
+        "cp_5": "2026-12-26T16:52",
+        "cp_6": "2026-12-26T18:19"
       },
       "official": {
-        "state": "光背",
+        "state": "马峦山西北门（换装点）",
         "rankName": "100公里组男子榜",
-        "rank": 328,
-        "rankScore": "10:52:00",
-        "distanceKm": 46.1,
+        "rank": 318,
+        "rankScore": "12:19:11",
+        "distanceKm": 52.3,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -150,6 +156,36 @@
         "distanceKm": null,
         "extraCps": []
       }
+    },
+    {
+      "bib": "C0255",
+      "group": "35k",
+      "name": "李可（Cozy）",
+      "status": "waiting",
+      "splits": {},
+      "official": {
+        "state": "",
+        "rankName": "35公里组总榜",
+        "rank": 340,
+        "rankScore": "",
+        "distanceKm": null,
+        "extraCps": []
+      }
+    },
+    {
+      "bib": "C0736",
+      "group": "35k",
+      "name": "王上蔚（大猴）",
+      "status": "waiting",
+      "splits": {},
+      "official": {
+        "state": "",
+        "rankName": "35公里组总榜",
+        "rank": 346,
+        "rankScore": "",
+        "distanceKm": null,
+        "extraCps": []
+      }
     }
   ],
   "groups": {
@@ -163,14 +199,16 @@
           "cp_0": "2026-12-26T06:00",
           "cp_1": "2026-12-26T08:38",
           "cp_3": "2026-12-26T13:23",
-          "cp_4": "2026-12-26T16:03"
+          "cp_4": "2026-12-26T16:03",
+          "cp_5": "2026-12-26T18:00",
+          "cp_6": "2026-12-26T19:46"
         },
         "official": {
-          "state": "小瘾·翠未央",
+          "state": "马峦山西北门（换装点）",
           "rankName": "100公里组女子榜",
-          "rank": 116,
-          "rankScore": "10:02:51",
-          "distanceKm": 38.9,
+          "rank": 114,
+          "rankScore": "13:46:34",
+          "distanceKm": 52.3,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -190,14 +228,15 @@
           "cp_1": "2026-12-26T08:14",
           "cp_3": "2026-12-26T12:21",
           "cp_4": "2026-12-26T14:47",
-          "cp_5": "2026-12-26T16:35"
+          "cp_5": "2026-12-26T16:35",
+          "cp_6": "2026-12-26T18:19"
         },
         "official": {
-          "state": "光背",
+          "state": "马峦山西北门（换装点）",
           "rankName": "100公里组女子榜",
-          "rank": 91,
-          "rankScore": "10:35:30",
-          "distanceKm": 46.1,
+          "rank": 95,
+          "rankScore": "12:19:31",
+          "distanceKm": 52.3,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -217,14 +256,15 @@
           "cp_1": "2026-12-26T08:35",
           "cp_3": "2026-12-26T12:21",
           "cp_4": "2026-12-26T14:42",
-          "cp_5": "2026-12-26T16:42"
+          "cp_5": "2026-12-26T16:42",
+          "cp_6": "2026-12-26T18:10"
         },
         "official": {
-          "state": "光背",
+          "state": "马峦山西北门（换装点）",
           "rankName": "100公里组男子榜",
-          "rank": 319,
-          "rankScore": "10:42:23",
-          "distanceKm": 46.1,
+          "rank": 311,
+          "rankScore": "12:09:51",
+          "distanceKm": 52.3,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -245,14 +285,15 @@
           "cp_3": "2026-12-26T12:17",
           "cp_4": "2026-12-26T14:27",
           "cp_5": "2026-12-26T15:59",
-          "cp_6": "2026-12-26T17:11"
+          "cp_6": "2026-12-26T17:11",
+          "cp_7": "2026-12-26T20:15"
         },
         "official": {
-          "state": "马峦山西北门（换装点）",
+          "state": "深蓄能停车场",
           "rankName": "100公里组男子榜",
-          "rank": 228,
-          "rankScore": "11:10:46",
-          "distanceKm": 52.3,
+          "rank": 230,
+          "rankScore": "14:15:10",
+          "distanceKm": 60.8,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -272,14 +313,15 @@
           "cp_1": "2026-12-26T08:26",
           "cp_3": "2026-12-26T12:38",
           "cp_4": "2026-12-26T15:05",
-          "cp_5": "2026-12-26T16:52"
+          "cp_5": "2026-12-26T16:52",
+          "cp_6": "2026-12-26T18:19"
         },
         "official": {
-          "state": "光背",
+          "state": "马峦山西北门（换装点）",
           "rankName": "100公里组男子榜",
-          "rank": 328,
-          "rankScore": "10:52:00",
-          "distanceKm": 46.1,
+          "rank": 318,
+          "rankScore": "12:19:11",
+          "distanceKm": 52.3,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -305,6 +347,36 @@
           "distanceKm": null,
           "extraCps": []
         }
+      },
+      {
+        "bib": "C0255",
+        "group": "35k",
+        "name": "李可（Cozy）",
+        "status": "waiting",
+        "splits": {},
+        "official": {
+          "state": "",
+          "rankName": "35公里组总榜",
+          "rank": 340,
+          "rankScore": "",
+          "distanceKm": null,
+          "extraCps": []
+        }
+      },
+      {
+        "bib": "C0736",
+        "group": "35k",
+        "name": "王上蔚（大猴）",
+        "status": "waiting",
+        "splits": {},
+        "official": {
+          "state": "",
+          "rankName": "35公里组总榜",
+          "rank": 346,
+          "rankScore": "",
+          "distanceKm": null,
+          "extraCps": []
+        }
       }
     ]
   },
@@ -312,27 +384,35 @@
     "100k": {
       "cp_0->cp_1": {
         "n": 12,
-        "medianMin": 114
+        "medianMin": 106.8
       },
       "cp_1->cp_3": {
         "n": 12,
-        "medianMin": 174.3
+        "medianMin": 172.4
       },
       "cp_3->cp_4": {
         "n": 12,
-        "medianMin": 111.7
+        "medianMin": 113.7
       },
       "cp_4->cp_5": {
         "n": 12,
-        "medianMin": 75.6
+        "medianMin": 79.9
       },
       "cp_5->cp_6": {
         "n": 12,
-        "medianMin": 65
+        "medianMin": 66.5
       },
       "cp_6->cp_7": {
+        "n": 12,
+        "medianMin": 134.6
+      },
+      "cp_7->cp_8": {
+        "n": 12,
+        "medianMin": 120.3
+      },
+      "cp_8->cp_10": {
         "n": 5,
-        "medianMin": 125.2
+        "medianMin": 112.9
       }
     },
     "35k": {}
