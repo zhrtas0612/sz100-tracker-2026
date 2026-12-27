@@ -5,7 +5,7 @@
       "bib": "A0027",
       "group": "100k",
       "name": "孙晓琳",
-      "status": "racing",
+      "status": "finished",
       "splits": {
         "cp_0": "2026-12-26T06:00",
         "cp_1": "2026-12-26T08:38",
@@ -14,14 +14,16 @@
         "cp_5": "2026-12-26T18:00",
         "cp_6": "2026-12-26T19:46",
         "cp_7": "2026-12-26T23:47",
-        "cp_8": "2026-12-27T03:25"
+        "cp_8": "2026-12-27T03:25",
+        "cp_10": "2026-12-27T07:31",
+        "cp_11": "2026-12-27T08:27"
       },
       "official": {
-        "state": "翠岭水库",
+        "state": "完赛",
         "rankName": "100公里组女子榜",
-        "rank": 117,
-        "rankScore": "21:25:00",
-        "distanceKm": 73.7,
+        "rank": 119,
+        "rankScore": "26:26:38",
+        "distanceKm": 83.9,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -35,7 +37,7 @@
       "bib": "A0197",
       "group": "100k",
       "name": "卓玛才让",
-      "status": "racing",
+      "status": "finished",
       "splits": {
         "cp_0": "2026-12-26T06:00",
         "cp_1": "2026-12-26T08:14",
@@ -45,14 +47,15 @@
         "cp_6": "2026-12-26T18:19",
         "cp_7": "2026-12-26T22:12",
         "cp_8": "2026-12-27T01:53",
-        "cp_10": "2026-12-27T05:55"
+        "cp_10": "2026-12-27T05:55",
+        "cp_11": "2026-12-27T06:50"
       },
       "official": {
-        "state": "TP-菠萝山",
+        "state": "完赛",
         "rankName": "100公里组女子榜",
-        "rank": 106,
-        "rankScore": "23:54:43",
-        "distanceKm": 80.2,
+        "rank": 105,
+        "rankScore": "24:50:24",
+        "distanceKm": 83.9,
         "extraCps": [
           {
             "name": "谭仙庙",
@@ -80,7 +83,7 @@
         "cp_11": "2026-12-27T06:06"
       },
       "official": {
-        "state": "大梅沙海滨公园-终点",
+        "state": "完赛",
         "rankName": "100公里组男子榜",
         "rank": 359,
         "rankScore": "24:05:34",
@@ -112,7 +115,7 @@
         "cp_11": "2026-12-27T01:28"
       },
       "official": {
-        "state": "大梅沙海滨公园-终点",
+        "state": "完赛",
         "rankName": "100公里组男子榜",
         "rank": 189,
         "rankScore": "19:28:08",
@@ -144,7 +147,7 @@
         "cp_11": "2026-12-27T03:12"
       },
       "official": {
-        "state": "大梅沙海滨公园-终点",
+        "state": "完赛",
         "rankName": "100公里组男子榜",
         "rank": 270,
         "rankScore": "21:12:16",
@@ -162,14 +165,18 @@
       "bib": "C0761",
       "group": "35k",
       "name": "杨鸿铭（迈神）",
-      "status": "waiting",
-      "splits": {},
+      "status": "racing",
+      "splits": {
+        "cp_0": "2026-12-27T07:00",
+        "cp_1": "2026-12-27T08:07",
+        "cp_2": "2026-12-27T08:58"
+      },
       "official": {
-        "state": "",
+        "state": "马峦山西北门（换装点）",
         "rankName": "35公里组总榜",
-        "rank": 460,
-        "rankScore": "",
-        "distanceKm": null,
+        "rank": 342,
+        "rankScore": "01:58:15",
+        "distanceKm": 13.9,
         "extraCps": []
       }
     },
@@ -177,14 +184,18 @@
       "bib": "C0255",
       "group": "35k",
       "name": "李可（Cozy）",
-      "status": "waiting",
-      "splits": {},
+      "status": "racing",
+      "splits": {
+        "cp_0": "2026-12-27T07:00",
+        "cp_1": "2026-12-27T08:05",
+        "cp_2": "2026-12-27T08:46"
+      },
       "official": {
-        "state": "",
-        "rankName": "35公里组总榜",
-        "rank": 340,
-        "rankScore": "",
-        "distanceKm": null,
+        "state": "马峦山西北门（换装点）",
+        "rankName": "35公里组男子榜",
+        "rank": 114,
+        "rankScore": "01:45:19",
+        "distanceKm": 13.9,
         "extraCps": []
       }
     },
@@ -192,14 +203,18 @@
       "bib": "C0736",
       "group": "35k",
       "name": "王上蔚（大猴）",
-      "status": "waiting",
-      "splits": {},
+      "status": "racing",
+      "splits": {
+        "cp_0": "2026-12-27T07:00",
+        "cp_1": "2026-12-27T08:05",
+        "cp_2": "2026-12-27T08:46"
+      },
       "official": {
-        "state": "",
-        "rankName": "35公里组总榜",
-        "rank": 346,
-        "rankScore": "",
-        "distanceKm": null,
+        "state": "马峦山西北门（换装点）",
+        "rankName": "35公里组男子榜",
+        "rank": 113,
+        "rankScore": "01:45:16",
+        "distanceKm": 13.9,
         "extraCps": []
       }
     }
@@ -210,7 +225,7 @@
         "bib": "A0027",
         "group": "100k",
         "name": "孙晓琳",
-        "status": "racing",
+        "status": "finished",
         "splits": {
           "cp_0": "2026-12-26T06:00",
           "cp_1": "2026-12-26T08:38",
@@ -219,14 +234,16 @@
           "cp_5": "2026-12-26T18:00",
           "cp_6": "2026-12-26T19:46",
           "cp_7": "2026-12-26T23:47",
-          "cp_8": "2026-12-27T03:25"
+          "cp_8": "2026-12-27T03:25",
+          "cp_10": "2026-12-27T07:31",
+          "cp_11": "2026-12-27T08:27"
         },
         "official": {
-          "state": "翠岭水库",
+          "state": "完赛",
           "rankName": "100公里组女子榜",
-          "rank": 117,
-          "rankScore": "21:25:00",
-          "distanceKm": 73.7,
+          "rank": 119,
+          "rankScore": "26:26:38",
+          "distanceKm": 83.9,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -240,7 +257,7 @@
         "bib": "A0197",
         "group": "100k",
         "name": "卓玛才让",
-        "status": "racing",
+        "status": "finished",
         "splits": {
           "cp_0": "2026-12-26T06:00",
           "cp_1": "2026-12-26T08:14",
@@ -250,14 +267,15 @@
           "cp_6": "2026-12-26T18:19",
           "cp_7": "2026-12-26T22:12",
           "cp_8": "2026-12-27T01:53",
-          "cp_10": "2026-12-27T05:55"
+          "cp_10": "2026-12-27T05:55",
+          "cp_11": "2026-12-27T06:50"
         },
         "official": {
-          "state": "TP-菠萝山",
+          "state": "完赛",
           "rankName": "100公里组女子榜",
-          "rank": 106,
-          "rankScore": "23:54:43",
-          "distanceKm": 80.2,
+          "rank": 105,
+          "rankScore": "24:50:24",
+          "distanceKm": 83.9,
           "extraCps": [
             {
               "name": "谭仙庙",
@@ -285,7 +303,7 @@
           "cp_11": "2026-12-27T06:06"
         },
         "official": {
-          "state": "大梅沙海滨公园-终点",
+          "state": "完赛",
           "rankName": "100公里组男子榜",
           "rank": 359,
           "rankScore": "24:05:34",
@@ -317,7 +335,7 @@
           "cp_11": "2026-12-27T01:28"
         },
         "official": {
-          "state": "大梅沙海滨公园-终点",
+          "state": "完赛",
           "rankName": "100公里组男子榜",
           "rank": 189,
           "rankScore": "19:28:08",
@@ -349,7 +367,7 @@
           "cp_11": "2026-12-27T03:12"
         },
         "official": {
-          "state": "大梅沙海滨公园-终点",
+          "state": "完赛",
           "rankName": "100公里组男子榜",
           "rank": 270,
           "rankScore": "21:12:16",
@@ -369,14 +387,18 @@
         "bib": "C0761",
         "group": "35k",
         "name": "杨鸿铭（迈神）",
-        "status": "waiting",
-        "splits": {},
+        "status": "racing",
+        "splits": {
+          "cp_0": "2026-12-27T07:00",
+          "cp_1": "2026-12-27T08:07",
+          "cp_2": "2026-12-27T08:58"
+        },
         "official": {
-          "state": "",
+          "state": "马峦山西北门（换装点）",
           "rankName": "35公里组总榜",
-          "rank": 460,
-          "rankScore": "",
-          "distanceKm": null,
+          "rank": 342,
+          "rankScore": "01:58:15",
+          "distanceKm": 13.9,
           "extraCps": []
         }
       },
@@ -384,14 +406,18 @@
         "bib": "C0255",
         "group": "35k",
         "name": "李可（Cozy）",
-        "status": "waiting",
-        "splits": {},
+        "status": "racing",
+        "splits": {
+          "cp_0": "2026-12-27T07:00",
+          "cp_1": "2026-12-27T08:05",
+          "cp_2": "2026-12-27T08:46"
+        },
         "official": {
-          "state": "",
-          "rankName": "35公里组总榜",
-          "rank": 340,
-          "rankScore": "",
-          "distanceKm": null,
+          "state": "马峦山西北门（换装点）",
+          "rankName": "35公里组男子榜",
+          "rank": 114,
+          "rankScore": "01:45:19",
+          "distanceKm": 13.9,
           "extraCps": []
         }
       },
@@ -399,14 +425,18 @@
         "bib": "C0736",
         "group": "35k",
         "name": "王上蔚（大猴）",
-        "status": "waiting",
-        "splits": {},
+        "status": "racing",
+        "splits": {
+          "cp_0": "2026-12-27T07:00",
+          "cp_1": "2026-12-27T08:05",
+          "cp_2": "2026-12-27T08:46"
+        },
         "official": {
-          "state": "",
-          "rankName": "35公里组总榜",
-          "rank": 346,
-          "rankScore": "",
-          "distanceKm": null,
+          "state": "马峦山西北门（换装点）",
+          "rankName": "35公里组男子榜",
+          "rank": 113,
+          "rankScore": "01:45:16",
+          "distanceKm": 13.9,
           "extraCps": []
         }
       }
@@ -451,6 +481,15 @@
         "medianMin": 35.8
       }
     },
-    "35k": {}
+    "35k": {
+      "cp_0->cp_1": {
+        "n": 12,
+        "medianMin": 61.4
+      },
+      "cp_1->cp_2": {
+        "n": 12,
+        "medianMin": 40.7
+      }
+    }
   }
 }
