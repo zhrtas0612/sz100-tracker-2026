@@ -175,9 +175,9 @@
         "cp_5": "2026-12-27T13:35"
       },
       "official": {
-        "state": "大梅沙海滨公园-终点",
+        "state": "完赛",
         "rankName": "35公里组总榜",
-        "rank": 416,
+        "rank": 415,
         "rankScore": "06:35:31",
         "distanceKm": 35.1,
         "extraCps": []
@@ -197,9 +197,9 @@
         "cp_5": "2026-12-27T12:32"
       },
       "official": {
-        "state": "大梅沙海滨公园-终点",
+        "state": "完赛",
         "rankName": "35公里组男子榜",
-        "rank": 98,
+        "rank": 97,
         "rankScore": "05:31:30",
         "distanceKm": 35.1,
         "extraCps": []
@@ -219,9 +219,9 @@
         "cp_5": "2026-12-27T12:37"
       },
       "official": {
-        "state": "大梅沙海滨公园-终点",
+        "state": "完赛",
         "rankName": "35公里组男子榜",
-        "rank": 114,
+        "rank": 113,
         "rankScore": "05:36:31",
         "distanceKm": 35.1,
         "extraCps": []
@@ -406,9 +406,9 @@
           "cp_5": "2026-12-27T13:35"
         },
         "official": {
-          "state": "大梅沙海滨公园-终点",
+          "state": "完赛",
           "rankName": "35公里组总榜",
-          "rank": 416,
+          "rank": 415,
           "rankScore": "06:35:31",
           "distanceKm": 35.1,
           "extraCps": []
@@ -428,9 +428,9 @@
           "cp_5": "2026-12-27T12:32"
         },
         "official": {
-          "state": "大梅沙海滨公园-终点",
+          "state": "完赛",
           "rankName": "35公里组男子榜",
-          "rank": 98,
+          "rank": 97,
           "rankScore": "05:31:30",
           "distanceKm": 35.1,
           "extraCps": []
@@ -450,9 +450,9 @@
           "cp_5": "2026-12-27T12:37"
         },
         "official": {
-          "state": "大梅沙海滨公园-终点",
+          "state": "完赛",
           "rankName": "35公里组男子榜",
-          "rank": 114,
+          "rank": 113,
           "rankScore": "05:36:31",
           "distanceKm": 35.1,
           "extraCps": []
@@ -502,23 +502,23 @@
     "35k": {
       "cp_0->cp_1": {
         "n": 12,
-        "medianMin": 61.2
+        "medianMin": 59.9
       },
       "cp_1->cp_2": {
         "n": 12,
-        "medianMin": 41
+        "medianMin": 40.6
       },
       "cp_2->cp_3": {
         "n": 12,
-        "medianMin": 98.4
+        "medianMin": 100.3
       },
       "cp_3->cp_4": {
         "n": 12,
-        "medianMin": 99.6
+        "medianMin": 99.4
       },
       "cp_4->cp_5": {
         "n": 12,
-        "medianMin": 25.5
+        "medianMin": 26.1
       }
     }
   }
