@@ -461,7 +461,44 @@
     ]
   },
   "cohortBenchmarks": {
-    "100k": {},
+    "100k": {
+      "cp_0->cp_1": {
+        "n": 12,
+        "medianMin": 109.9
+      },
+      "cp_1->cp_3": {
+        "n": 12,
+        "medianMin": 176.5
+      },
+      "cp_3->cp_4": {
+        "n": 12,
+        "medianMin": 110.4
+      },
+      "cp_4->cp_5": {
+        "n": 12,
+        "medianMin": 80
+      },
+      "cp_5->cp_6": {
+        "n": 12,
+        "medianMin": 64.3
+      },
+      "cp_6->cp_7": {
+        "n": 12,
+        "medianMin": 137.8
+      },
+      "cp_7->cp_8": {
+        "n": 12,
+        "medianMin": 124.4
+      },
+      "cp_8->cp_10": {
+        "n": 12,
+        "medianMin": 111.8
+      },
+      "cp_10->cp_11": {
+        "n": 12,
+        "medianMin": 35.8
+      }
+    },
     "35k": {
       "cp_0->cp_1": {
         "n": 12,
